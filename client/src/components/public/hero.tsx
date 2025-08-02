@@ -7,6 +7,7 @@ import { Input } from "../ui/input";
 import Image from "next/image";
 import { BorderBeam } from "../ui/border-beam";
 import gsap from "gsap";
+import { useRouter } from "next/navigation";
 
 const Hero = () => {
   // Create refs for elements we want to animate
@@ -16,6 +17,7 @@ const Hero = () => {
   const descriptionRef = useRef(null);
   const inputGroupRef = useRef(null);
   const imageRef = useRef(null);
+  const router = useRouter();
 
   useEffect(() => {
     // Create a timeline for smooth sequential animations
@@ -85,6 +87,10 @@ const Hero = () => {
     };
   }, []);
 
+  const handleSubmit = () => {
+    router.push("/dashboard");
+  };
+
   return (
     <div className="bg-[url(/assets/hero-bg.svg)] bg-top bg-no-repeat pt-20">
       <MaxWidthWrapper className="text-center flex justify-center items-center flex-col py-16">
@@ -107,19 +113,21 @@ const Hero = () => {
           trustworthy, and trackable links within the Shorten Connections
           Platform.
         </p>
-        <div
-          ref={inputGroupRef}
-          className="flex w-full mt-10 max-w-3xl items-center mb-5 opacity-0"
-        >
-          <Input
-            type="text"
-            placeholder="Paste your long url"
-            className="rounded-r-none text-lg h-12"
-          />
-          <Button type="submit" className="rounded-l-none h-12">
-            Shorten link
-          </Button>
-        </div>
+        <form onSubmit={handleSubmit}>
+          <div
+            ref={inputGroupRef}
+            className="flex w-full mt-10 max-w-3xl items-center mb-5 opacity-0"
+          >
+            <Input
+              type="text"
+              placeholder="Paste your long url"
+              className="rounded-r-none text-lg h-12"
+            />
+            <Button type="submit" className="rounded-l-none h-12">
+              Shorten link
+            </Button>
+          </div>
+        </form>
       </MaxWidthWrapper>
       <div className="relative">
         <MaxWidthWrapper>
