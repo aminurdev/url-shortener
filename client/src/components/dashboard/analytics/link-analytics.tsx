@@ -32,7 +32,7 @@ import React from "react";
 
 interface LinkAnalyticsProps {
   linkId: string;
-  shortId: string;
+  shortURL: string;
 }
 
 interface LinkAnalyticsData {
@@ -63,7 +63,7 @@ const initialData: LinkAnalyticsData = {
   refererData: {},
 };
 
-export function LinkAnalytics({ linkId, shortId }: LinkAnalyticsProps) {
+export function LinkAnalytics({ linkId, shortURL }: LinkAnalyticsProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState<LinkAnalyticsData>(initialData);
   const { toast } = useToast();
@@ -122,8 +122,7 @@ export function LinkAnalytics({ linkId, shortId }: LinkAnalyticsProps) {
   }, [linkId, toast]);
 
   const copyToClipboard = () => {
-    const shortUrl = `${window.location.origin}/${shortId}`;
-    navigator.clipboard.writeText(shortUrl);
+    navigator.clipboard.writeText(shortURL);
     toast({
       title: "Link copied to clipboard",
       description: "You can now paste it anywhere",
@@ -202,9 +201,6 @@ export function LinkAnalytics({ linkId, shortId }: LinkAnalyticsProps) {
     "hsl(var(--chart-5))",
   ];
 
-  const shortUrl =
-    typeof window !== "undefined" ? `${window.location.origin}/${shortId}` : "";
-
   return (
     <div className="space-y-6">
       {isLoading ? (
@@ -240,13 +236,13 @@ export function LinkAnalytics({ linkId, shortId }: LinkAnalyticsProps) {
               <div>
                 <h2 className="text-xl font-medium mb-2">{data.title}</h2>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span>{shortUrl}</span>
+                  <span>{shortURL}</span>
                   <Button variant="ghost" size="icon" onClick={copyToClipboard}>
                     <Copy className="h-4 w-4" />
                   </Button>
                   <Button variant="ghost" size="icon" asChild>
                     <a
-                      href={shortUrl}
+                      href={shortURL}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -264,7 +260,7 @@ export function LinkAnalytics({ linkId, shortId }: LinkAnalyticsProps) {
               <Button variant="outline" size="sm" asChild>
                 <a
                   href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(
-                    shortUrl
+                    shortURL
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

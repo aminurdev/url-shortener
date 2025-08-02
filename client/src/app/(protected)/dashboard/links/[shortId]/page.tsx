@@ -85,7 +85,7 @@ export default function LinkPage() {
       </div>
 
       <div className="bg-white shadow-sm rounded-lg p-6">
-        <LinkAnalytics linkId={link._id} shortId={link.shortId} />
+        <LinkAnalytics linkId={link._id} shortURL={link.shortURL} />
       </div>
     </div>
   );
