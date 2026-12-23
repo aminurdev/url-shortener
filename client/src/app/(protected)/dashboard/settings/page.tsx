@@ -1,13 +1,8 @@
-import React from "react";
-import { AccountSettings } from "@/components/dashboard/settings/account-settings";
+import type { Metadata } from "next";
+import { Settings } from "@/components/settings/settings";
 
-export const metadata = {
-  title: "Settings | Shorten",
-  description: "Manage your profile, password, appearance, and account settings.",
-};
+export const metadata: Metadata = { title: "Settings" };
 
-const SettingsPage = () => {
-  return <AccountSettings />;
-};
-
-export default SettingsPage;
+export default function Page() {
+  return <Settings />;
+}

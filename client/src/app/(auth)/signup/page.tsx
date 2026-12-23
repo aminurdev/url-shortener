@@ -1,29 +1,13 @@
-import React, { Suspense } from "react";
-import SignUpForm from "@/components/auth/signup-form";
-import { AuthShell } from "@/components/auth/auth-shell";
-import { Loader2 } from "lucide-react";
+import type { Metadata } from "next";
+import { SignUpForm } from "@/components/auth/auth-forms";
+import WithoutAuthContext from "@/contexts/WithoutAuthContext";
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+export const metadata: Metadata = { title: "Create your account" };
 
-export const metadata = {
-  title: "Create Account | Shorten",
-  description: "Create a free Shorten account to shorten URLs, design chat previews, and track analytics.",
-};
-
-const SignUpPage = () => {
+export default function Page() {
   return (
-    <AuthShell>
-      <Suspense
-        fallback={
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-6 w-6 animate-spin text-primary" />
-          </div>
-        }
-      >
-        <SignUpForm apiBaseUrl={apiBaseUrl} />
-      </Suspense>
-    </AuthShell>
+    <WithoutAuthContext>
+      <SignUpForm />
+    </WithoutAuthContext>
   );
-};
-
-export default SignUpPage;
+}

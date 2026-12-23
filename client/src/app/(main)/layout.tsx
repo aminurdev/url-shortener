@@ -1,21 +1,12 @@
-import Footer from "@/components/public/footer";
-import Navbar from "@/components/public/navbar";
-import React from "react";
+import { SiteFooter } from "@/components/landing/site-footer";
+import { SiteHeader } from "@/components/landing/site-header";
 
-const MainLayout = ({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) => {
+export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header>
-        <Navbar />
-      </header>
-      <div className="">{children}</div>
-      <Footer />
+      <SiteHeader />
+      <main>{children}</main>
+      <SiteFooter />
     </>
   );
-};
-
-export default MainLayout;
+}

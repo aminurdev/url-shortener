@@ -1,37 +1,20 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
+import { ReactNode, useEffect } from "react";
+import { PageLoader } from "@/components/page-loader";
 import { useAuth } from "@/hooks/use-auth";
-import { usePathname, useRouter } from "next/navigation";
-import React, { useEffect } from "react";
+import { safeNext } from "@/lib/safe-next";
 
-const ALLOW_WHEN_AUTHENTICATED = ["/verify-email", "/reset-password"];
-
-const WithoutAuthContext = ({ children }: { children: React.ReactNode }) => {
+/** For log in and sign up: moves people on once they have a session. */
+export default function WithoutAuthContext({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
-  const { isPending, isAuthenticated } = useAuth();
-
-  const bypassRedirect = ALLOW_WHEN_AUTHENTICATED.some((route) =>
-    pathname?.startsWith(route)
-  );
+  const next = safeNext(useSearchParams().get("next"));
 
   useEffect(() => {
-    if (!bypassRedirect && !isPending && isAuthenticated) {
-      router.replace("/dashboard");
-    }
-  }, [bypassRedirect, isPending, isAuthenticated, router]);
+    if (user) router.replace(next);
+  }, [user, router, next]);
 
-  if (!bypassRedirect && isPending) {
-    return (
-      <div className="flex justify-center items-center w-full min-h-screen bg-background">
-        <div className="custom-loader" />
-      </div>
-    );
-  }
-
-  if (!bypassRedirect && isAuthenticated) return null;
-
-  return <>{children}</>;
-};
-
-export default WithoutAuthContext;
+  return user ? <PageLoader /> : <>{children}</>;
+}

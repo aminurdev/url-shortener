@@ -3,58 +3,42 @@ import passport from "passport";
 import {
   register,
   login,
-  forgotPassword,
-  verifyResetToken,
-  resetPassword,
   verifyEmail,
-  resendVerification,
-  updateProfile,
-  changePassword,
-  deleteAccount,
   googleCallback,
+  forgotPassword,
+  getAuthConfig,
   getCurrentUser,
-  getAuthProviders,
   logout,
+  resendVerification,
+  resetPassword,
+  updatePassword,
+  updateProfile,
 } from "../controllers/auth.controller.js";
 import { protect } from "../middlewares/auth.middleware.js";
 import {
-  authLimiter,
-  passwordResetLimiter,
+  loginLimiter,
+  passwordLimiter,
+  publicFormLimiter,
+  resetEmailLimiter,
+  verificationEmailLimiter,
 } from "../middlewares/rateLimit.js";
 import { environment } from "../config/environment.js";
 import { isGoogleConfigured } from "../config/passport.js";
+import { safeNextPath } from "../utils/nextPath.js";
 
 const router = Router();
 
-// Public auth configuration
-router.get("/providers", getAuthProviders);
+router.get("/config", getAuthConfig);
 
-// Local authentication (rate-limited for brute-force protection)
-router.post("/register", authLimiter, register);
-router.post("/login", authLimiter, login);
+// Local Authentication Routes (rate-limited: brute-force protection)
+router.post("/register", publicFormLimiter, register);
+router.post("/login", loginLimiter, login);
 
-// Password recovery
-router.post("/forgot-password", passwordResetLimiter, forgotPassword);
-router.get("/verify-reset-token", verifyResetToken);
-router.post("/reset-password", passwordResetLimiter, resetPassword);
-
-// Email verification
+// Email verification (called from the emailed link)
 router.get("/verify-email", verifyEmail);
-router.post(
-  "/resend-verification",
-  protect,
-  passwordResetLimiter,
-  resendVerification
-);
 
-// Account & profile management
-router.get("/me", protect, getCurrentUser);
-router.put("/profile", protect, updateProfile);
-router.put("/change-password", protect, changePassword);
-router.delete("/account", protect, deleteAccount);
-
-// Logout (clears cookie cleanly even if token expired)
-router.post("/logout", logout);
+// Logout Route
+router.post("/logout", protect, logout);
 
 // Google OAuth Routes
 const requireGoogle = (req, res, next) => {
@@ -66,12 +50,12 @@ const requireGoogle = (req, res, next) => {
   next();
 };
 
-router.get(
-  "/google",
-  requireGoogle,
+// `state` carries the page to return to; it is re-validated in the callback
+router.get("/google", requireGoogle, (req, res, next) =>
   passport.authenticate("google", {
     scope: ["profile", "email"],
-  })
+    state: safeNextPath(req.query.next),
+  })(req, res, next)
 );
 
 router.get(
@@ -82,6 +66,23 @@ router.get(
     session: false,
   }),
   googleCallback
+);
+
+// Get current user profile
+router.get("/me", protect, getCurrentUser);
+
+// Password recovery
+router.post("/forgot-password", resetEmailLimiter, forgotPassword);
+router.post("/reset-password", publicFormLimiter, resetPassword);
+
+// Account settings
+router.patch("/profile", protect, updateProfile);
+router.put("/password", protect, passwordLimiter, updatePassword);
+router.post(
+  "/resend-verification",
+  protect,
+  verificationEmailLimiter,
+  resendVerification
 );
 
 export default router;

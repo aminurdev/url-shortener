@@ -1,46 +1,83 @@
-# Shorten — URL Shortener, Custom Chat Previews & QR Code Platform
+# Shorten
 
-**Shorten** is a full-stack URL shortener, custom chat link-preview studio, dynamic QR code generator, and real-time analytics platform built with Next.js 14, Express, and MongoDB.
+A URL shortener with custom link previews, QR codes and click analytics.
 
-## Key Features
+## Features
 
-### Link Management & Chat Previews
-- **Custom Title, Description & Icon**: Upload a custom image (auto-optimized to PNG), paste an image URL, or pick from built-in icon presets.
-- **WhatsApp & Chat Link Previews**: Automatically detects chat preview crawlers (WhatsApp, Telegram, Discord, Slack, iMessage, Facebook, X, LinkedIn) and serves standards-compliant Open Graph & Twitter Card metadata with a public `/preview-image/:shortId` endpoint—without inflating human click counts.
-- **Live Chat Preview Simulator**: Preview how your short link renders in WhatsApp, Slack/Discord, and social cards while creating or editing a link.
-- **Metadata Auto-Fetch**: Automatically pull title, description, and favicon from destination pages with SSRF protection.
-- **Tags, Expiration, Archive & CSV Export**: Organize links with campaign tags, optional expiration dates, archive controls, sorting, `Ctrl+K` global quick search, and CSV export.
+- **Your own link preview**: give a short link a title, description and icon.
+  WhatsApp, Messenger, Telegram, Slack and other chat apps show them when the
+  link is sent. The form previews the card while you type.
+- **Links**: custom address, expiry date, tags, search, archive, edit the
+  destination later, CSV export.
+- **QR codes**: six colours, PNG and SVG download.
+- **Analytics**: clicks per day, visitors, countries and cities, sources,
+  devices, browsers, per link and for the whole account. Bots and chat apps
+  loading a preview aren't counted.
+- **Accounts**: email and password or Google sign-in, email verification,
+  password reset, profile and photo.
+- Light and dark theme, keyboard search (Ctrl/⌘ K), works on phones.
 
-### Geolocation & Analytics (`ip-api.com`)
-- **ip-api.com JSON API**: Replaces `ipinfo.io` with [ip-api.com](https://ip-api.com/docs/api:json), capturing country, country code, region, city, coordinates, timezone, ISP, mobile/proxy/hosting flags—with in-memory TTL caching and `X-Rl`/`X-Ttl` rate-limit backoff.
-- **Interactive Dashboards**: 7d / 30d / 90d / All-Time trends, Countries, Cities, ISPs, Devices, Operating Systems, Browsers, Referrers, and Click Activity Logs.
+> Not implemented: 2FA, bulk shortening, password-protected links, branded
+> domains.
 
-### Dynamic QR Codes
-- Generate dynamic QR codes tied to any short link and download in high-resolution PNG (1024×1024) or crisp vector SVG.
+## How link previews work
 
-### Robust Authentication & Account Settings
-- **Full Auth Lifecycle**: Sign Up (with password strength meter), Sign In (with Remember Me & brute-force lockout protection), Email Verification (with resend), Forgot Password & Reset Password (single-use SHA-256 hashed tokens + session invalidation on password change), and optional Google OAuth 2.0.
-- **Account Settings Hub**: Manage profile details, upload/persist avatar, change or set password, toggle Light/Dark/System theme, and delete account safely.
+Chat apps fetch a link and read its Open Graph tags. When one of them opens a
+short link that has a custom title, description or icon, the redirect service
+answers with a small page holding those tags. Everyone else is redirected
+straight away. Links without customisation redirect the chat app too, so it
+shows the destination's own preview.
+
+- Preview icons must be reachable over public HTTPS, so previews don't work for
+  links on `localhost`.
+- Chat apps cache previews. After an edit, add something like `?2` to the link
+  to see the new one.
 
 ## Project Structure
 
-| Directory | Purpose |
-| --- | --- |
-| `client/` | Next.js 14 frontend (App Router, Tailwind CSS, Radix UI, Recharts, `next-themes`) |
-| `server/` | Express REST API (`/api/auth`, `/api/url`, `/api/newsletter`) |
-| `_redirect/` | High-speed redirect service, `ip-api.com` geolocation, `/preview-image/:shortId`, and Open Graph preview renderer |
+Three workspaces, installed and run from the repo root:
 
-## Getting Started
+| Directory  | What it is                                                                  |
+| ---------- | --------------------------------------------------------------------------- |
+| `client/`  | Next.js 14 frontend (dashboard, marketing pages, image-proxy API route)     |
+| `server/`  | Express API: accounts, links, analytics, newsletter (`/api/*`)              |
+| `_redirect/` | The redirect service that serves `/:shortId` short links and records clicks |
 
-### 1. Install Dependencies
+The browser calls `/api` on the web app, which proxies to the API server
+(`API_URL`), so there are no CORS or third-party cookie problems. Short links
+point at the redirect service (`BASE_URL`).
+
+The link schema exists twice, in `server/src/models/url.model.js` and
+`_redirect/models/url.js`. Keep them in sync.
+
+## Tech Stack
+
+- **Frontend**: React, Next.js 14, Shadcn UI, Tailwind CSS
+- **Backend**: Node.js, Express.js
+- **Database**: MongoDB (Mongoose)
+- **Authentication**: JWT (HTTP-only cookies) + Google OAuth via Passport
+- **QR Code Generation**: `qrcode` npm package
+- **Click locations**: [ip-api.com](https://ip-api.com/docs/api:json)
+
+## Installation
+
+### 1. Clone the Repository
 
 ```bash
+git clone https://github.com/aminurdev/url-shortener.git
+cd url-shortener
+```
+
+### 2. Install Dependencies
+
+```bash
+# Installs root, client, server and _redirect dependencies
 npm run install:all
 ```
 
-### 2. Configure Environment Variables
+### 3. Set Up Environment Variables
 
-Copy each workspace's `.env.example` to `.env`:
+Each workspace ships an `.env.example` — copy it to `.env` and fill in the values:
 
 ```bash
 cp server/.env.example server/.env
@@ -52,25 +89,54 @@ Key variables:
 
 | Variable | Workspace | Purpose |
 | --- | --- | --- |
-| `MONGODB_URI` | `server`, `_redirect` | MongoDB connection string (required) |
-| `JWT_SECRET` | `server`, `client` | JWT signing/verification secret (required) |
-| `BASE_URL` | `server` | Public URL of the `_redirect` service (required) |
-| `CORS_ORIGIN` | `server` | Frontend origin allowed to call the API |
-| `NEXT_PUBLIC_API_BASE_URL` | `client` | Express API base URL including `/api` |
-| `NEXT_PUBLIC_SHORT_BASE_URL` | `client` | Display domain for custom alias & chat previews |
-| `IP_API_KEY` | `_redirect` | Optional `ip-api.com` Pro key (free tier works with no key over HTTP) |
-| `RESEND_API_KEY` / `EMAILJS_*` | `server` | Optional email delivery for verification & password reset emails |
-| `GOOGLE_CLIENT_ID` etc. | `server` | Optional Google OAuth credentials |
+| `MONGODB_URI` | server, `_redirect` | MongoDB connection string (required, same database for both) |
+| `JWT_SECRET` | server | Secret for signing JWTs (required) |
+| `BASE_URL` | server | Public URL of the redirect service (required) |
+| `CORS_ORIGIN` | server | URL of the web app, also used in emailed links |
+| `EMAILJS_*` | server | Optional: verification and password reset emails |
+| `GOOGLE_CLIENT_ID` etc. | server | Optional: Google sign-in |
+| `API_URL` | client | Where the API server runs |
+| `NEXT_PUBLIC_API_BASE_URL` | client | Optional: call the API directly instead of through the proxy |
+| `NEXT_PUBLIC_APP_URL` | client | Public URL of the web app |
+| `APP_URL` | `_redirect` | URL of the web app, linked from the not-found and expired pages |
+| `IP_API_KEY` | `_redirect` | Optional: ip-api.com pro key |
 
-### 3. Run in Development
+Password reset needs a second EmailJS template (`EMAILJS_RESET_TEMPLATE_ID`)
+with the variables `{{to_email}}` and `{{reset_link}}`. "Forgot your password?"
+is hidden until it's set.
+
+**ip-api.com:** the free endpoint needs no key, allows 45 lookups a minute and is
+for **non-commercial use only**. Clicks over the limit are still counted, without
+a location. For commercial use, set `IP_API_KEY`.
+
+The server fails fast at startup with a clear message if a required variable
+is missing.
+
+### 4. Run the Application
 
 ```bash
+# Runs frontend (Next.js), API (Express) and redirect service concurrently
 npm run dev
 ```
 
-### 4. Run Tests
+The web app runs on `http://localhost:3000`, the API on port 4000 and short links
+on port 8000.
+
+## Testing
 
 ```bash
-# Runs unit tests for both server and _redirect
+# API server and redirect service (Node's built-in test runner)
 npm test
+
+# Web app
+cd client && npm run lint && npx tsc --noEmit && npm run build
 ```
+
+## Acknowledgments
+
+- **OAuth 2.0**: for secure authentication
+- **Lucide Icons**: for beautiful and customizable icons
+- **Tailwind CSS**: for styling the frontend
+- **Shadcn UI**: for components
+- **MongoDB**: for storing user data and link information
+- **QR Code Package**: for generating QR codes

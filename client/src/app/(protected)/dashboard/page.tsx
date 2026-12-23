@@ -1,13 +1,8 @@
-import { DashboardHome } from "@/components/dashboard/dashboard-home";
-import React from "react";
+import type { Metadata } from "next";
+import { Overview } from "@/components/dashboard/overview";
 
-export const metadata = {
-  title: "Dashboard | Shorten",
-  description: "Overview of your short links, QR codes, and real-time click analytics.",
-};
+export const metadata: Metadata = { title: "Overview" };
 
-const Dashboard = () => {
-  return <DashboardHome />;
-};
-
-export default Dashboard;
+export default function Page() {
+  return <Overview />;
+}

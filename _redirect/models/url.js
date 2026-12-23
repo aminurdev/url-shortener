@@ -20,10 +20,29 @@ const urlSchema = new mongoose.Schema(
     },
     qrCode: { type: String },
     title: { type: String },
-    description: { type: String, default: "" },
+    // Favicon of the destination page
     logo: { type: String },
-    customIcon: { type: String, default: null },
-    tags: [{ type: String, trim: true }],
+
+    // Chat preview: anything the user set here overrides the destination's
+    // own Open Graph tags when the short link is pasted into a chat app.
+    titleIsCustom: { type: Boolean, default: false },
+    description: { type: String },
+    icon: {
+      // Excluded from queries unless asked for: it can be a few hundred KB
+      data: { type: Buffer, select: false },
+      contentType: { type: String },
+      width: { type: Number },
+      height: { type: Number },
+      hash: { type: String },
+    },
+    // What the destination page said about itself when the link was saved
+    destinationMeta: {
+      title: { type: String },
+      description: { type: String },
+      image: { type: String },
+    },
+
+    tags: [{ type: String }],
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -47,24 +66,9 @@ const urlSchema = new mongoose.Schema(
         location: {
           city: { type: String, default: null },
           region: { type: String, default: null },
-          regionCode: { type: String, default: null },
           country: { type: String, default: null },
-          countryCode: { type: String, default: null },
-          zip: { type: String, default: null },
-          lat: { type: Number, default: null },
-          lon: { type: Number, default: null },
           loc: { type: String, default: null },
-<<<<<<< HEAD
           isp: { type: String, default: null },
-=======
-          timezone: { type: String, default: null },
-          isp: { type: String, default: null },
-          org: { type: String, default: null },
-          as: { type: String, default: null },
-          mobile: { type: Boolean, default: false },
-          proxy: { type: Boolean, default: false },
-          hosting: { type: Boolean, default: false },
->>>>>>> 9fff1dd0bef20d5a120e3c532d4f429ec0c5b138
         },
       },
     ],
@@ -72,11 +76,9 @@ const urlSchema = new mongoose.Schema(
     uniqueVisitors: { type: Number, default: 0 },
     uniqueVisitorIds: [{ type: String }],
     browserStats: { type: Map, of: Number, default: {} },
-    deviceStats: { type: Map, of: Number, default: {} },
     osStats: { type: Map, of: Number, default: {} },
+    deviceStats: { type: Map, of: Number, default: {} },
     locationStats: { type: Map, of: Number, default: {} },
-    cityStats: { type: Map, of: Number, default: {} },
-    ispStats: { type: Map, of: Number, default: {} },
     clickTrends: { type: Map, of: Number, default: {} },
     refererStats: { type: Map, of: Number, default: {} },
   },

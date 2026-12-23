@@ -1,42 +1,63 @@
 import { rateLimit } from "express-rate-limit";
 
-const message = { message: "Too many requests, please try again later." };
+const MINUTE = 60 * 1000;
 
-/** Strict limiter for login/register endpoints (brute-force protection). */
-export const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 25,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message,
+const limiter = (options) =>
+  rateLimit({
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: { message: "Too many requests, please try again later." },
+    ...options,
+  });
+
+/**
+ * The web app proxies the browser's requests, so many visitors can share one
+ * IP address here. Strict limits therefore count per account, and the limits
+ * per IP are wide enough for a whole site.
+ */
+const byEmail = (req) =>
+  `email:${String(req.body?.email || "").trim().toLowerCase().slice(0, 254)}`;
+const byUser = (req) => `user:${req.user._id}`; // use after `protect`
+
+const perIp = limiter({ windowMs: 15 * MINUTE, limit: 300 });
+
+/** Log in: stops guessing one account's password. Only failures count. */
+export const loginLimiter = [
+  perIp,
+  limiter({
+    windowMs: 15 * MINUTE,
+    limit: 20,
+    keyGenerator: byEmail,
+    skipSuccessfulRequests: true,
+  }),
+];
+
+/** Public forms that create something or check a secret token. */
+export const publicFormLimiter = perIp;
+
+/** Password reset emails: a few per address. */
+export const resetEmailLimiter = [
+  perIp,
+  limiter({ windowMs: 15 * MINUTE, limit: 5, keyGenerator: byEmail }),
+];
+
+/** Verification emails a signed-in user asks for. */
+export const verificationEmailLimiter = limiter({
+  windowMs: 15 * MINUTE,
+  limit: 5,
+  keyGenerator: byUser,
 });
 
-/** Extra-strict limiter for password reset & verification email triggers. */
-export const passwordResetLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 8,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message: {
-    message:
-      "Too many reset or verification attempts. Please wait a few minutes and try again.",
-  },
+/** Password changes: stops guessing the current one in an open session. */
+export const passwordLimiter = limiter({
+  windowMs: 15 * MINUTE,
+  limit: 20,
+  keyGenerator: byUser,
 });
 
-/** Limiter for the outbound-metadata endpoint (SSRF/abuse protection). */
-export const metadataLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
+/** Outbound metadata fetches (SSRF/abuse protection). */
+export const metadataLimiter = limiter({
+  windowMs: MINUTE,
   limit: 30,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message,
-});
-
-/** Limiter for public newsletter subscriptions. */
-export const newsletterLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message,
+  keyGenerator: byUser,
 });
