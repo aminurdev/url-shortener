@@ -1,9 +1,11 @@
 {
   "scripts": {
-    "install:all": "npm install && cd client && npm install && cd ../server && npm install",
+    "install:all": "npm install && cd client && npm install && cd ../server && npm install && cd ../_redirect && npm install",
     "client": "cd client && npm run dev",
     "server": "cd server && npm run dev",
-    "dev": "concurrently \"npm run client\" \"npm run server\"",
+    "redirect": "cd _redirect && npm run dev",
+    "dev": "concurrently \"npm run client\" \"npm run server\" \"npm run redirect\"",
+    "test": "cd server && npm test",
     "add:c": "cd client && npm install",
     "add:s": "cd server && npm install"
   },
