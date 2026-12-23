@@ -112,7 +112,7 @@ export async function isPublicHttpUrl(rawUrl) {
  *
  * @param {string} rawUrl
  * @param {{ maxRedirects?: number, timeout?: number, maxContentLength?: number, headers?: object }} [options]
- * @returns {Promise<import("axios").AxiosResponse & { finalUrl: string }>}
+ * @returns {Promise<import("axios").AxiosResponse>}
  */
 export async function fetchPublic(rawUrl, options = {}) {
   const {
@@ -142,8 +142,7 @@ export async function fetchPublic(rawUrl, options = {}) {
       currentUrl = new URL(location, currentUrl).href;
       continue;
     }
-    // Relative assets must resolve against the page we actually landed on
-    return Object.assign(response, { finalUrl: currentUrl });
+    return response;
   }
   throw new Error("Blocked: too many redirects");
 }

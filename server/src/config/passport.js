@@ -2,6 +2,7 @@ import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { environment } from "../config/environment.js";
 import { User } from "../models/user.model.js";
+import { normalizeEmail } from "../utils/password.js";
 
 const googleConfigured = Boolean(
   environment.google.clientId &&
@@ -13,12 +14,10 @@ const googleConfigured = Boolean(
 export const isGoogleConfigured = () => googleConfigured;
 
 export const configurePassport = () => {
-  // Serialize user for session
   passport.serializeUser((user, done) => {
     done(null, user.id);
   });
 
-  // Deserialize user from session
   passport.deserializeUser(async (id, done) => {
     try {
       const user = await User.findById(id);
@@ -29,16 +28,13 @@ export const configurePassport = () => {
   });
 
   if (!googleConfigured) {
-    // Don't crash the whole server over missing OAuth creds; the
-    // /auth/google route reports 503 instead.
     console.warn(
       "Google OAuth is not configured (GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/" +
-        "GOOGLE_CALLBACK_URL); /auth/google will be unavailable."
+        "GOOGLE_CALLBACK_URL); /api/auth/google will be unavailable."
     );
     return passport;
   }
 
-  // Google OAuth Strategy
   passport.use(
     new GoogleStrategy(
       {
@@ -49,31 +45,48 @@ export const configurePassport = () => {
       },
       async (req, accessToken, refreshToken, profile, done) => {
         try {
-          // Check if user exists by Google ID or email
+          const email = normalizeEmail(profile.emails?.[0]?.value);
+          const photo = profile.photos?.[0]?.value || "";
+
           let user = await User.findOne({
-            $or: [{ googleId: profile.id }, { email: profile.emails[0].value }],
+            $or: [{ googleId: profile.id }, ...(email ? [{ email }] : [])],
           });
 
           if (!user) {
-            // Create new user if not exists
             user = new User({
               googleId: profile.id,
-              name: profile.displayName,
-              email: profile.emails[0].value,
-              avatar: profile.photos[0].value,
+              name: profile.displayName || "Shorten User",
+              email,
+              avatar: photo,
               provider: "google",
-              isEmailVerified: true, // Google emails are already verified
+              isEmailVerified: true,
+              lastLoginAt: new Date(),
             });
-
             await user.save();
-          } else if (!user.googleId) {
-            // Link Google to an existing email account. A password set before
-            // the address was verified may belong to someone else, so drop it.
-            if (!user.isEmailVerified) user.password = undefined;
-            user.googleId = profile.id;
-            user.isEmailVerified = true;
-            user.emailVerificationToken = undefined;
-            await user.save();
+          } else {
+            let changed = false;
+            if (!user.googleId) {
+              user.googleId = profile.id;
+              user.provider = user.password ? "both" : "google";
+              changed = true;
+            }
+            if (!user.isEmailVerified) {
+              user.isEmailVerified = true;
+              user.emailVerificationToken = undefined;
+              user.emailVerificationTokenHash = undefined;
+              user.emailVerificationExpires = undefined;
+              changed = true;
+            }
+            if (!user.avatar && photo) {
+              user.avatar = photo;
+              changed = true;
+            }
+            user.lastLoginAt = new Date();
+            user.failedLoginAttempts = 0;
+            user.lockUntil = null;
+            if (changed || true) {
+              await user.save();
+            }
           }
 
           return done(null, user);

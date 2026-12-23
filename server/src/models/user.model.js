@@ -1,7 +1,6 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import bcrypt from "bcryptjs";
 
-// Schema definition
 const UserSchema = new Schema(
   {
     name: {
@@ -26,10 +25,11 @@ const UserSchema = new Schema(
     },
     avatar: {
       type: String,
+      default: "",
     },
     provider: {
       type: String,
-      enum: ["local", "google"],
+      enum: ["local", "google", "both"],
       default: "local",
     },
     role: {
@@ -41,8 +41,16 @@ const UserSchema = new Schema(
       type: Boolean,
       default: false,
     },
+    // Legacy field kept for backward-compatible verification links
     emailVerificationToken: {
       type: String,
+    },
+    emailVerificationTokenHash: {
+      type: String,
+      index: true,
+    },
+    emailVerificationExpires: {
+      type: Date,
     },
     is2FAEnabled: {
       type: Boolean,
@@ -54,8 +62,28 @@ const UserSchema = new Schema(
     resetPasswordToken: {
       type: String,
     },
+    resetPasswordTokenHash: {
+      type: String,
+      index: true,
+    },
     resetPasswordExpires: {
       type: Date,
+    },
+    failedLoginAttempts: {
+      type: Number,
+      default: 0,
+    },
+    lockUntil: {
+      type: Date,
+      default: null,
+    },
+    passwordChangedAt: {
+      type: Date,
+      default: null,
+    },
+    lastLoginAt: {
+      type: Date,
+      default: null,
     },
     isActive: {
       type: Boolean,
@@ -70,7 +98,7 @@ UserSchema.pre("save", async function (next) {
   if (!this.isModified("password") || !this.password) return next();
 
   try {
-    const salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(12);
     this.password = await bcrypt.hash(this.password, salt);
     next();
   } catch (error) {
@@ -80,8 +108,13 @@ UserSchema.pre("save", async function (next) {
 
 // Password validation method
 UserSchema.methods.isValidPassword = async function (candidatePassword) {
-  if (!this.password) return false;
+  if (!this.password || !candidatePassword) return false;
   return bcrypt.compare(candidatePassword, this.password);
+};
+
+// Account lockout status check
+UserSchema.methods.isLocked = function () {
+  return Boolean(this.lockUntil && new Date(this.lockUntil) > new Date());
 };
 
 export const User = mongoose.model("User", UserSchema);

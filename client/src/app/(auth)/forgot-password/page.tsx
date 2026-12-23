@@ -1,8 +1,16 @@
-import type { Metadata } from "next";
-import { ForgotPasswordForm } from "@/components/auth/auth-forms";
+import React from "react";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
-export const metadata: Metadata = { title: "Reset your password" };
+export const metadata = {
+  title: "Forgot Password | Shorten",
+  description: "Request a password reset link for your Shorten account.",
+};
 
-export default function Page() {
-  return <ForgotPasswordForm />;
+export default function ForgotPasswordPage() {
+  return (
+    <AuthShell>
+      <ForgotPasswordForm />
+    </AuthShell>
+  );
 }
