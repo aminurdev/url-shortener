@@ -49,6 +49,7 @@ export interface Visit {
   country: string | null;
   region: string | null;
   city: string | null;
+  isp?: string | null;
   device: string;
   browser: string;
   os: string | null;
@@ -69,7 +70,9 @@ export interface Analytics {
   breakdown: Record<
     "countries" | "cities" | "devices" | "browsers" | "os" | "referrers",
     NamedValue[]
-  >;
+  > & {
+    isps?: NamedValue[];
+  };
   recentVisits: Visit[];
 }
 

@@ -4,44 +4,44 @@
 
 @layer base {
   :root {
-    /* --canvas is the page behind cards; --background is an input/card surface */
-    --canvas: 216 38% 97%;
+    /* Neutral, restrained palette: crisp white surfaces on a soft off-white canvas */
+    --canvas: 0 0% 98%;
     --background: 0 0% 100%;
-    --foreground: 220 47% 12%;
+    --foreground: 240 10% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 220 47% 12%;
+    --card-foreground: 240 10% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 47% 12%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 216 34% 94%;
-    --secondary-foreground: 220 47% 16%;
-    --muted: 216 34% 95%;
-    --muted-foreground: 217 16% 41%;
-    --accent: 216 40% 95%;
-    --accent-foreground: 220 47% 12%;
-    --destructive: 0 72% 47%;
+    --popover-foreground: 240 10% 8%;
+    --primary: 240 6% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 5% 95%;
+    --secondary-foreground: 240 6% 12%;
+    --muted: 240 5% 95%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 95%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
-    --success: 152 69% 29%;
-    --warning: 32 90% 34%;
-    --border: 216 24% 88%;
-    --input: 216 22% 82%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.625rem;
+    --success: 152 62% 32%;
+    --warning: 34 88% 38%;
+    --border: 240 6% 90%;
+    --input: 240 6% 85%;
+    --ring: 240 6% 10%;
+    --radius: 0.5rem;
     --chart-1: 221 83% 53%;
-    --chart-2: 199 80% 42%;
-    --chart-3: 166 64% 34%;
-    --chart-4: 38 85% 50%;
+    --chart-2: 162 63% 41%;
+    --chart-3: 32 85% 50%;
+    --chart-4: 262 65% 58%;
     --chart-5: 342 70% 52%;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 219 25% 30%;
-    --sidebar-primary: 221.2 83.2% 53.3%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 216 45% 95%;
-    --sidebar-accent-foreground: 220 47% 12%;
-    --sidebar-border: 216 24% 88%;
-    --sidebar-ring: 221.2 83.2% 53.3%;
+    --sidebar-foreground: 240 5% 34%;
+    --sidebar-primary: 240 6% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 5% 95%;
+    --sidebar-accent-foreground: 240 6% 10%;
+    --sidebar-border: 240 6% 90%;
+    --sidebar-ring: 240 6% 10%;
 
     /* Chat preview: the colours people know from WhatsApp */
     --chat-wall: 32 29% 90%;
@@ -53,42 +53,42 @@
   }
 
   .dark {
-    --canvas: 222 44% 7%;
-    --background: 222 38% 10%;
-    --foreground: 214 32% 93%;
-    --card: 222 38% 10%;
-    --card-foreground: 214 32% 93%;
-    --popover: 222 36% 12%;
-    --popover-foreground: 214 32% 93%;
-    --primary: 217 91% 64%;
-    --primary-foreground: 222 47% 9%;
-    --secondary: 220 28% 18%;
-    --secondary-foreground: 214 32% 93%;
-    --muted: 220 28% 16%;
-    --muted-foreground: 216 16% 66%;
-    --accent: 220 28% 18%;
-    --accent-foreground: 214 32% 96%;
-    --destructive: 0 84% 68%;
-    --destructive-foreground: 222 47% 9%;
-    --success: 152 55% 56%;
-    --warning: 38 90% 62%;
-    --border: 220 24% 19%;
-    --input: 220 22% 26%;
-    --ring: 217 91% 64%;
-    --chart-1: 217 91% 64%;
-    --chart-2: 199 75% 58%;
-    --chart-3: 166 55% 52%;
-    --chart-4: 38 85% 60%;
-    --chart-5: 342 75% 68%;
+    --canvas: 240 10% 5%;
+    --background: 240 8% 8%;
+    --foreground: 0 0% 95%;
+    --card: 240 8% 8%;
+    --card-foreground: 0 0% 95%;
+    --popover: 240 8% 10%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 6% 10%;
+    --secondary: 240 5% 15%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 240 5% 14%;
+    --muted-foreground: 240 5% 62%;
+    --accent: 240 5% 15%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 80% 65%;
+    --destructive-foreground: 240 10% 6%;
+    --success: 152 55% 54%;
+    --warning: 38 90% 60%;
+    --border: 240 5% 17%;
+    --input: 240 5% 22%;
+    --ring: 0 0% 85%;
+    --chart-1: 217 91% 62%;
+    --chart-2: 162 55% 52%;
+    --chart-3: 36 85% 58%;
+    --chart-4: 262 70% 66%;
+    --chart-5: 342 75% 64%;
 
-    --sidebar-background: 222 40% 9%;
-    --sidebar-foreground: 216 18% 74%;
-    --sidebar-primary: 217 91% 64%;
-    --sidebar-primary-foreground: 222 47% 9%;
-    --sidebar-accent: 220 28% 17%;
-    --sidebar-accent-foreground: 214 32% 96%;
-    --sidebar-border: 220 24% 17%;
-    --sidebar-ring: 217 91% 64%;
+    --sidebar-background: 240 9% 7%;
+    --sidebar-foreground: 240 5% 68%;
+    --sidebar-primary: 0 0% 98%;
+    --sidebar-primary-foreground: 240 6% 10%;
+    --sidebar-accent: 240 5% 14%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 5% 16%;
+    --sidebar-ring: 0 0% 85%;
 
     --chat-wall: 202 32% 8%;
     --chat-bubble: 171 100% 18%;

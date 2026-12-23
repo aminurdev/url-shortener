@@ -11,7 +11,7 @@ const net = require("node:net");
  * endpoint (HTTPS, unlimited, commercial use allowed).
  */
 
-const FIELDS = "status,message,countryCode,regionName,city,lat,lon";
+const FIELDS = "status,message,countryCode,regionName,city,lat,lon,isp";
 const TIMEOUT_MS = 1500; // the visitor is waiting for the redirect
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const CACHE_MAX = 5000;
@@ -83,6 +83,7 @@ function createGeoLocator({ apiKey, http = axios, now = Date.now } = {}) {
               region: data.regionName || null,
               city: data.city || null,
               loc: data.lat != null && data.lon != null ? `${data.lat},${data.lon}` : null,
+              isp: data.isp || null,
             }
           : null; // e.g. "reserved range" — remember that it can't be located
       remember(ip, location);

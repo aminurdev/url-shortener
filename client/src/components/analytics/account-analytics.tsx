@@ -18,7 +18,7 @@ export function AccountAnalytics() {
   if (error && !data) return <ErrorState message={error} onRetry={reload} />;
   return (
     <div className="space-y-5">
-      <PageHeader title="Analytics" description="All your links together">
+      <PageHeader title="Analytics" description="Performance across all your links">
         <RangeControls range={range} onRangeChange={setRange} data={data} fileName="clicks" />
       </PageHeader>
       <AnalyticsReport data={data} showLinkInVisits>

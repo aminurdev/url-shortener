@@ -15,12 +15,16 @@ export function Stats({ items, isLoading }: { items: Stat[]; isLoading?: boolean
     <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-4">
       {items.map(({ label, value, detail }) => (
         <div key={label} className="min-w-0 bg-card px-5 py-4">
-          <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd className="mt-1 truncate text-xl font-semibold sm:text-2xl tabular-nums tracking-tight">
-            {isLoading ? <Skeleton className="my-1 h-6 w-16" /> : value}
+          <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+          <dd className="mt-1.5 truncate text-xl font-semibold tabular-nums tracking-tight sm:text-2xl">
+            {isLoading ? <Skeleton className="h-7 w-20" /> : value}
           </dd>
-          {detail && !isLoading && (
-            <dd className="mt-0.5 text-xs text-muted-foreground">{detail}</dd>
+          {isLoading ? (
+            <dd className="mt-1.5">
+              <Skeleton className="h-3 w-28" />
+            </dd>
+          ) : (
+            detail && <dd className="mt-1 text-xs text-muted-foreground">{detail}</dd>
           )}
         </div>
       ))}

@@ -11,12 +11,16 @@ export const AuthPanel = ({
   children?: ReactNode;
   footer?: ReactNode;
 }) => (
-  <div className="w-full max-w-sm">
-    <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-    {description && <p className="mt-1.5 text-muted-foreground">{description}</p>}
-    <div className="mt-7 space-y-5">{children}</div>
-    {footer && <p className="mt-6 text-sm text-muted-foreground">{footer}</p>}
+  <div>
+    <div className="rounded-lg border bg-card p-6 sm:p-7">
+      <div className="space-y-1">
+        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+      </div>
+      {children && <div className="mt-6 space-y-4">{children}</div>}
+    </div>
+    {footer && <p className="mt-4 text-center text-sm text-muted-foreground">{footer}</p>}
   </div>
 );
 
-export const textLink = "font-medium text-primary hover:underline";
+export const textLink = "font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground";

@@ -42,7 +42,7 @@ export function Overview() {
             isLoading={!data}
             items={[
               {
-                label: "Clicks, last 30 days",
+                label: "Clicks (30d)",
                 value: formatNumber(data?.periodClicks ?? 0),
                 detail: data && (
                   <Change
@@ -53,14 +53,19 @@ export function Overview() {
                 ),
               },
               {
-                label: "Visitors, last 30 days",
+                label: "Unique visitors (30d)",
                 value: formatNumber(data?.periodUniqueVisitors ?? 0),
+                detail: data && `${formatNumber(data.totalClicks)} all-time clicks`,
               },
-              { label: "Clicks, all time", value: formatNumber(data?.totalClicks ?? 0) },
+              {
+                label: "Total clicks",
+                value: formatNumber(data?.totalClicks ?? 0),
+                detail: "All time",
+              },
               {
                 label: "Links",
                 value: formatNumber(data?.totalLinks ?? 0),
-                detail: data && `${formatNumber(data.linksThisMonth)} new this month`,
+                detail: data && `${formatNumber(data.linksThisMonth)} created this month`,
               },
             ]}
           />
@@ -69,10 +74,10 @@ export function Overview() {
               <>
                 <section className="rounded-lg border bg-card p-5">
                   <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-sm font-semibold">Clicks per day</h2>
-                    <Button variant="link" size="sm" className="h-auto p-0" asChild>
+                    <h2 className="text-sm font-semibold">Clicks over time</h2>
+                    <Button variant="link" size="sm" className="h-auto p-0 text-muted-foreground hover:text-foreground" asChild>
                       <Link href="/dashboard/analytics">
-                        All analytics <ArrowRight />
+                        Full analytics <ArrowRight />
                       </Link>
                     </Button>
                   </div>
@@ -82,13 +87,58 @@ export function Overview() {
               </>
             ) : (
               <>
-                <Skeleton className="h-80" />
-                <Skeleton className="h-80" />
+                <OverviewChartSkeleton />
+                <TopLinksSkeleton />
               </>
             )}
           </div>
         </>
       )}
     </div>
+  );
+}
+
+function OverviewChartSkeleton() {
+  return (
+    <section className="rounded-lg border bg-card p-5" aria-busy="true">
+      <div className="mb-4 flex items-center justify-between">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-4 w-20" />
+      </div>
+      <div className="mb-4 flex items-center justify-between">
+        <div className="flex gap-4">
+          <Skeleton className="h-3.5 w-16" />
+          <Skeleton className="h-3.5 w-20" />
+        </div>
+        <Skeleton className="h-7 w-28" />
+      </div>
+      <div className="flex h-64 items-end gap-2 pt-6">
+        {[30, 52, 38, 70, 48, 86, 62, 74, 44, 92, 65, 50, 78, 56].map((height, i) => (
+          <Skeleton key={i} className="flex-1 rounded-t-sm" style={{ height: `${height}%` }} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TopLinksSkeleton() {
+  return (
+    <section className="rounded-lg border bg-card" aria-busy="true">
+      <div className="border-b px-5 py-4">
+        <Skeleton className="h-4 w-32" />
+      </div>
+      <ul className="space-y-1 p-3">
+        {[0, 1, 2, 3, 4].map((row) => (
+          <li key={row} className="flex items-center gap-3 px-2 py-2">
+            <Skeleton className="h-8 w-8 shrink-0 rounded-md" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Skeleton className="h-3.5 w-32" />
+              <Skeleton className="h-3 w-24" />
+            </div>
+            <Skeleton className="h-4 w-8" />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

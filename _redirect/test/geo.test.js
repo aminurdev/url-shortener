@@ -9,6 +9,7 @@ const dhaka = {
   city: "Dhaka",
   lat: 23.8,
   lon: 90.4,
+  isp: "Link3 Technologies",
 };
 
 /** Fake axios that records calls and replies with `reply(callNumber)`. */
@@ -34,7 +35,13 @@ test("toPublicIp keeps public addresses only", () => {
 test("maps the ip-api.com response and caches it", async () => {
   const http = fakeHttp();
   const locate = createGeoLocator({ http });
-  const expected = { country: "BD", region: "Dhaka Division", city: "Dhaka", loc: "23.8,90.4" };
+  const expected = {
+    country: "BD",
+    region: "Dhaka Division",
+    city: "Dhaka",
+    loc: "23.8,90.4",
+    isp: "Link3 Technologies",
+  };
   assert.deepEqual(await locate("8.8.8.8"), expected);
   assert.deepEqual(await locate("8.8.8.8"), expected);
   assert.equal(http.calls.length, 1);

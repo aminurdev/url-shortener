@@ -145,6 +145,11 @@ export function buildAnalytics(links, options = {}) {
             [visit.location.city, visit.location.country].filter(Boolean).join(", ")
           )
       ),
+      isps: topCounts(
+        visits
+          .filter(({ visit }) => visit.location?.isp)
+          .map(({ visit }) => visit.location.isp)
+      ),
       devices: topCounts(visits.map(({ visit }) => visit.device)),
       browsers: topCounts(visits.map(({ visit }) => visit.browser)),
       os: topCounts(visits.map(({ visit }) => visit.os)),
@@ -159,6 +164,7 @@ export function buildAnalytics(links, options = {}) {
         country: visit.location?.country || null,
         region: visit.location?.region || null,
         city: visit.location?.city || null,
+        isp: visit.location?.isp || null,
         device: visit.device || "unknown",
         browser: visit.browser || "unknown",
         os: visit.os || null,

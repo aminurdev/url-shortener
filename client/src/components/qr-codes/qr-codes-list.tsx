@@ -58,9 +58,20 @@ export function QrCodesList() {
       )}
 
       {!links ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true">
           {[0, 1, 2, 3].map((item) => (
-            <Skeleton key={item} className="h-72" />
+            <div key={item} className="overflow-hidden rounded-lg border bg-card">
+              <div className="flex items-center justify-center p-6">
+                <Skeleton className="aspect-square w-40 rounded-md" />
+              </div>
+              <div className="flex items-center gap-3 border-t p-4">
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-3 w-36" />
+                </div>
+                <Skeleton className="h-9 w-9 rounded-md" />
+              </div>
+            </div>
           ))}
         </div>
       ) : !shown.length ? (

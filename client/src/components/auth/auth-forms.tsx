@@ -62,7 +62,7 @@ export function LoginForm() {
     >
       {config?.google && <GoogleButton next={safeNext(params.get("next"))} />}
       <Form {...form}>
-        <form onSubmit={submit} noValidate className="space-y-5">
+        <form onSubmit={submit} noValidate className="space-y-4">
           <TextField control={form.control} name="email" label="Email" type="email" autoComplete="email" />
           <TextField
             control={form.control}
@@ -72,9 +72,11 @@ export function LoginForm() {
             autoComplete="current-password"
           />
           {config?.passwordReset && (
-            <Link href="/forgot-password" className={`block text-sm ${textLink}`}>
-              Forgot your password?
-            </Link>
+            <div className="flex justify-end">
+              <Link href="/forgot-password" className={`text-xs ${textLink}`}>
+                Forgot password?
+              </Link>
+            </div>
           )}
           <FormError message={error} />
           <SubmitButton isBusy={form.formState.isSubmitting}>Log in</SubmitButton>
@@ -123,7 +125,7 @@ export function SignUpForm() {
     >
       {config?.google && <GoogleButton next={safeNext(params.get("next"))} />}
       <Form {...form}>
-        <form onSubmit={submit} noValidate className="space-y-5">
+        <form onSubmit={submit} noValidate className="space-y-4">
           <TextField control={form.control} name="name" label="Name" autoComplete="name" />
           <TextField control={form.control} name="email" label="Email" type="email" autoComplete="email" />
           <TextField
@@ -135,8 +137,8 @@ export function SignUpForm() {
           />
           <FormError message={error} />
           <SubmitButton isBusy={form.formState.isSubmitting}>Create account</SubmitButton>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            By creating an account you agree to the{" "}
+          <p className="text-center text-xs leading-relaxed text-muted-foreground">
+            By signing up you agree to our{" "}
             <Link href="/terms" className="underline hover:text-foreground">
               Terms
             </Link>{" "}

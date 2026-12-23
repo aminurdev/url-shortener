@@ -1,59 +1,63 @@
-import { FaDiscord, FaFacebookMessenger, FaInstagram, FaSlack, FaTelegram, FaWhatsapp } from "react-icons/fa6";
-import Link from "next/link";
-import { Features } from "@/components/landing/features";
-import { PreviewDemo } from "@/components/landing/preview-demo";
+import { BarChart3, Link2, QrCode, SlidersHorizontal } from "lucide-react";
 import { ShortenForm } from "@/components/landing/shorten-form";
-import { Button } from "@/components/ui/button";
 
-const APPS = [
-  { name: "WhatsApp", icon: FaWhatsapp },
-  { name: "Messenger", icon: FaFacebookMessenger },
-  { name: "Telegram", icon: FaTelegram },
-  { name: "Instagram", icon: FaInstagram },
-  { name: "Slack", icon: FaSlack },
-  { name: "Discord", icon: FaDiscord },
+const CAPABILITIES = [
+  {
+    icon: SlidersHorizontal,
+    title: "Custom chat previews",
+    description:
+      "Set your own title, description, and icon so links look right in WhatsApp, Telegram, and Slack.",
+  },
+  {
+    icon: BarChart3,
+    title: "Clear click analytics",
+    description:
+      "Track clicks over time, locations, devices, browsers, referrers, and individual click logs.",
+  },
+  {
+    icon: QrCode,
+    title: "Instant QR codes",
+    description:
+      "Generate a downloadable QR code for any short link. Every scan counts in your analytics.",
+  },
+  {
+    icon: Link2,
+    title: "Editable destinations",
+    description:
+      "Use custom aliases, add expiration dates, organize with tags, or update destinations anytime.",
+  },
 ];
 
 export default function HomePage() {
   return (
-    <>
-      <section className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
-        <div>
-          <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.5rem]">
-            Short links with your own title and icon
-          </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
-            Paste a long URL and choose how it should look. When you send it in a chat, people see
-            your title and icon instead of a bare address.
-          </p>
-          <div className="mt-8">
-            <ShortenForm />
-          </div>
-          <ul className="mt-10 flex flex-wrap gap-x-5 gap-y-2.5 text-sm text-muted-foreground">
-            {APPS.map(({ name, icon: Icon }) => (
-              <li key={name} className="flex items-center gap-1.5">
-                <Icon className="h-4 w-4" /> {name}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <PreviewDemo />
-      </section>
-
-      <div className="border-t bg-background">
-        <Features />
-      </div>
-
-      <section className="border-t bg-canvas">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Your next link can be ready in a minute
-          </h2>
-          <Button asChild size="lg">
-            <Link href="/dashboard/links/create">Create a link</Link>
-          </Button>
+    <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <section className="py-20 text-center sm:py-28">
+        <h1 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">
+          Short links, built simply.
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          Shorten any URL, customize how it appears when shared, and track every click in one place.
+        </p>
+        <div className="mx-auto mt-8 max-w-lg">
+          <ShortenForm />
         </div>
       </section>
-    </>
+
+      <section id="features" className="border-t py-16">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+          {CAPABILITIES.map(({ icon: Icon, title, description }) => (
+            <div key={title} className="flex gap-3.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border bg-card text-foreground">
+                <Icon className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold">{title}</h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

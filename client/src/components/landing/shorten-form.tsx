@@ -25,7 +25,7 @@ export function ShortenForm() {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-lg">
+    <form onSubmit={submit} noValidate>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           type="url"
@@ -34,24 +34,22 @@ export function ShortenForm() {
           aria-label="Long URL"
           aria-invalid={isInvalid}
           aria-describedby="shorten-hint"
-          placeholder="Paste a long URL"
-          className="h-12 md:text-base"
+          placeholder="https://example.com/your-long-url"
+          className="h-11 bg-card md:text-sm"
           onChange={(event) => {
             setUrl(event.target.value);
             setIsInvalid(false);
           }}
         />
-        <Button type="submit" className="h-12 px-6 text-base">
+        <Button type="submit" className="h-11 px-6">
           Shorten
         </Button>
       </div>
-      <p id="shorten-hint" aria-live="polite" className="mt-2.5 text-sm text-muted-foreground">
-        {isInvalid ? (
-          <span className="text-destructive">Enter a valid URL, like example.com/page</span>
-        ) : (
-          "Free. You’ll need an account so you can edit the link later."
-        )}
-      </p>
+      {isInvalid && (
+        <p id="shorten-hint" aria-live="polite" className="mt-2 text-left text-xs text-destructive">
+          Enter a valid URL, like example.com/page
+        </p>
+      )}
     </form>
   );
 }

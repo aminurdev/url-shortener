@@ -68,6 +68,7 @@ const urlSchema = new mongoose.Schema(
           region: { type: String, default: null },
           country: { type: String, default: null },
           loc: { type: String, default: null },
+          isp: { type: String, default: null },
         },
       },
     ],

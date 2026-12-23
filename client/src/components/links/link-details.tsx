@@ -36,8 +36,26 @@ export function LinkDetails({ shortId }: { shortId: string }) {
   if (error && !link) return <ErrorState message={error} onRetry={reload} />;
   if (!link) {
     return (
-      <div className="space-y-5">
-        <Skeleton className="h-32" />
+      <div className="space-y-5" aria-busy="true">
+        <div className="rounded-lg border bg-card p-5">
+          <div className="flex flex-wrap items-start gap-4">
+            <Skeleton className="h-14 w-14 shrink-0 rounded-lg" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className="h-6 w-52" />
+              <Skeleton className="h-4 w-44" />
+              <Skeleton className="h-3.5 w-72 max-w-full" />
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="h-8 w-20" />
+              <Skeleton className="h-8 w-20" />
+              <Skeleton className="h-8 w-20" />
+            </div>
+          </div>
+          <div className="mt-4 flex gap-4 border-t pt-4">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-4 w-28" />
+          </div>
+        </div>
         <AnalyticsReport data={null} />
       </div>
     );
