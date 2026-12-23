@@ -1,12 +1,18 @@
-import { SiteFooter } from "@/components/landing/site-footer";
-import { SiteHeader } from "@/components/landing/site-header";
+import Footer from "@/components/public/footer";
+import Navbar from "@/components/public/navbar";
 
-export default function LegalLayout({ children }: { children: React.ReactNode }) {
+export default function LegalLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <>
-      <SiteHeader />
-      <main className="bg-background px-4 py-14 sm:px-6">{children}</main>
-      <SiteFooter />
-    </>
+    <div className="min-h-screen flex flex-col">
+      <header>
+        <Navbar />
+      </header>
+      <div className="flex-1 py-14 px-5 sm:px-8">{children}</div>
+      <Footer />
+    </div>
   );
 }

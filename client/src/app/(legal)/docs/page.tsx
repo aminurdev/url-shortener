@@ -1,162 +1,117 @@
-import type { Metadata } from "next";
+import React from "react";
 import Link from "next/link";
-import { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 
-export const metadata: Metadata = {
-  title: "Help",
-  description: "How to shorten links, change their chat preview, and read your analytics.",
+export const metadata = {
+  title: "Documentation | Shorten",
+  description:
+    "Learn how to create custom chat-preview short links, QR codes, and view ip-api.com geolocation analytics.",
 };
 
-const TOPICS: { id: string; title: string; content: ReactNode }[] = [
-  {
-    id: "shorten",
-    title: "Shorten a link",
-    content: (
-      <>
-        <p>
-          Paste a URL on your{" "}
-          <Link href="/dashboard" className="font-medium text-primary hover:underline">
-            overview
-          </Link>{" "}
-          and choose Shorten. To pick the address, title or icon first, choose{" "}
-          <Link
-            href="/dashboard/links/create"
-            className="font-medium text-primary hover:underline"
-          >
-            Create link
-          </Link>{" "}
-          instead.
-        </p>
-        <p>
-          A custom address can have 3 to 30 letters, numbers, hyphens and underscores. Capital
-          letters matter: <code>Sale</code> and <code>sale</code> are different links.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "preview",
-    title: "Choose what people see in a chat",
-    content: (
-      <>
-        <p>
-          When you send a link, apps like WhatsApp, Messenger and Telegram show a small card with a
-          title and picture. Under Chat preview you can set the icon, title and description of that
-          card. Anything you leave empty comes from the page the link opens.
-        </p>
-        <p>
-          Any image works as an icon. It’s resized to a 512 × 512 square, and transparent areas
-          become white.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "old-preview",
-    title: "The chat still shows the old title or icon",
-    content: (
-      <>
-        <p>
-          Chat apps remember the card of a link they’ve seen before, often for days. Messages you
-          already sent keep the old card.
-        </p>
-        <p>
-          To see a change straight away, add something to the end when you send it, like{" "}
-          <code>?2</code>, or give the link a new address. For Facebook and Messenger you can also
-          refresh the card with the{" "}
-          <a
-            href="https://developers.facebook.com/tools/debug/"
-            className="font-medium text-primary hover:underline"
-          >
-            Sharing Debugger
-          </a>
-          .
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "edit",
-    title: "Edit, archive or delete a link",
-    content: (
-      <>
-        <p>
-          You can change where a link goes at any time, and everyone who has it will reach the new
-          page. If you change its address, the old address stops working.
-        </p>
-        <p>
-          Archiving turns a link off but keeps its clicks, and you can restore it later. Deleting
-          removes both for good.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "expiry",
-    title: "When links expire",
-    content: (
-      <p>
-        A new link works for one month unless you choose another date or Never. After that, visitors
-        see a page that says it has expired. Set a later date to bring it back.
-      </p>
-    ),
-  },
-  {
-    id: "clicks",
-    title: "What counts as a click",
-    content: (
-      <>
-        <p>
-          Every time a person opens the link or scans its QR code. Chat apps loading the preview,
-          search engines and other bots aren’t counted.
-        </p>
-        <p>
-          Locations come from the visitor’s network, so they’re approximate and some are unknown.
-          “Direct or chat app” means the app didn’t say where the visitor came from, which is
-          normal for WhatsApp.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "qr",
-    title: "Print a QR code",
-    content: (
-      <p>
-        Open a link’s QR code to change its colour and download it. Use the SVG for print, since it
-        stays sharp at any size. The code holds the short link, so you can change the destination
-        after printing, but not the address.
-      </p>
-    ),
-  },
-];
-
-export default function HelpPage() {
+export default function DocsPage() {
   return (
-    <div className="mx-auto grid grid-cols-1 max-w-5xl gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Help</h1>
-        <nav aria-label="Topics" className="mt-5 lg:sticky lg:top-24">
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            {TOPICS.map(({ id, title }) => (
-              <li key={id}>
-                <a href={`#${id}`} className="hover:text-foreground">
-                  {title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+    <div className="max-w-3xl mx-auto space-y-10">
+      <div className="space-y-3 border-b pb-6">
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+          Documentation
+        </h1>
+        <p className="text-muted-foreground">
+          Everything you need to create branded short links, custom WhatsApp and
+          social chat previews, dynamic QR codes, and real-time geo analytics.
+        </p>
       </div>
-      <div className="divide-y">
-        {TOPICS.map(({ id, title, content }) => (
-          <section key={id} id={id} className="scroll-mt-20 py-7 first:pt-0">
-            <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-            <div className="mt-2.5 max-w-prose space-y-3 leading-relaxed text-muted-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-sm [&_code]:text-foreground">
-              {content}
-            </div>
-          </section>
-        ))}
+
+      <section className="space-y-3">
+        <h2 className="text-2xl font-semibold">Getting Started</h2>
+        <ol className="list-decimal pl-5 space-y-2 text-muted-foreground">
+          <li>
+            <Link href="/signup" className="text-primary hover:underline">
+              Create a free account
+            </Link>{" "}
+            or sign in with Google or email and password.
+          </li>
+          <li>
+            Open <strong>Create Link</strong> from the dashboard sidebar or
+            paste a URL on the home page.
+          </li>
+          <li>
+            Click <strong>Fetch info</strong> to auto-fill page metadata, or
+            customize the title, description, and icon.
+          </li>
+          <li>
+            Optionally set a custom alias, campaign tags, expiration date, and
+            enable a dynamic QR code.
+          </li>
+        </ol>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold">
+          WhatsApp &amp; Chat Link Previews
+        </h2>
+        <p className="text-muted-foreground leading-relaxed">
+          When you paste a Shorten link into WhatsApp, Telegram, Discord, Slack,
+          Facebook Messenger, X, or iMessage, our redirect service recognizes
+          the chat platform&apos;s preview crawler and serves an Open Graph HTML
+          document with your custom title, description, and icon (served cleanly
+          over HTTPS via <code className="text-foreground">/preview-image/:shortId</code>).
+          Real human visitors are redirected immediately to your destination
+          URL, and bot preview fetches never inflate your click counts.
+        </p>
+        <div className="rounded-xl border bg-muted/40 p-4 text-sm">
+          <strong>Tip:</strong> Append <code className="font-mono">?preview=1</code>{" "}
+          to any short link to visually inspect its Open Graph preview card in
+          your browser.
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold">
+          Geolocation &amp; Click Analytics
+        </h2>
+        <p className="text-muted-foreground leading-relaxed">
+          Every click is enriched using the{" "}
+          <a
+            href="https://ip-api.com/docs/api:json"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            ip-api.com JSON API
+          </a>
+          , capturing country, country code, region, city, timezone, ISP,
+          device type, operating system, browser, and normalized referrer—with
+          built-in caching and rate-limit protection so redirects stay fast and
+          reliable.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold">Account Security</h2>
+        <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+          <li>HTTP-only JWT session cookies with optional 30-day persistence.</li>
+          <li>
+            Full password recovery via{" "}
+            <Link href="/forgot-password" className="text-primary hover:underline">
+              Forgot Password
+            </Link>{" "}
+            using single-use SHA-256 hashed tokens.
+          </li>
+          <li>
+            Brute-force protection with automatic temporary lockout after
+            repeated failed login attempts.
+          </li>
+          <li>
+            Instant session invalidation across older devices whenever you
+            change or reset your password.
+          </li>
+        </ul>
+      </section>
+
+      <div className="pt-4">
+        <Button asChild>
+          <Link href="/dashboard">Go to Dashboard</Link>
+        </Button>
       </div>
     </div>
   );

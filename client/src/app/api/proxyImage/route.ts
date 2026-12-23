@@ -166,10 +166,6 @@ export async function GET(request: Request) {
       headers: {
         "Content-Type": contentType || "image/jpeg",
         "Cache-Control": "public, max-age=86400",
-        // SVGs can hold scripts. They don't run inside <img>, but would on
-        // our origin if someone opened this URL directly.
-        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (error) {
