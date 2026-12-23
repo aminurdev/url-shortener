@@ -27,6 +27,10 @@ const urlSchema = new mongoose.Schema(
       required: true,
     },
     expirationDate: { type: Date, default: null },
+    archived: {
+      type: Boolean,
+      default: false,
+    },
     totalClicks: { type: Number, default: 0 },
 
     visitHistory: [
