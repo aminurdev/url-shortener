@@ -5,8 +5,7 @@ import React, { useEffect } from "react";
 
 const ProtectedContext = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
-  const { isPending, isAuthenticated, user } = useAuth();
-  console.log(user);
+  const { isPending, isAuthenticated } = useAuth();
   useEffect(() => {
     if (!isPending && !isAuthenticated) {
       router.replace("/login");
