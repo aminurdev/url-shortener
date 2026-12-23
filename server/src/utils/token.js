@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import axios from "axios";
 import { environment } from "../config/environment.js";
@@ -20,24 +21,24 @@ const generateEmailVerificationToken = (userId) => {
   return jwt.sign({ userId }, environment.jwt.secret, { expiresIn: "1h" });
 };
 
+/** Random token for a password reset link. Only its hash is stored. */
+const generateResetToken = () => crypto.randomBytes(32).toString("hex");
+const hashResetToken = (token) =>
+  crypto.createHash("sha256").update(String(token)).digest("hex");
+
 /**
- * Send the verification email via the EmailJS REST API (works server-side,
- * unlike the browser SDK). Never throws: returns whether the email was
- * actually delivered to EmailJS so callers can report honestly.
+ * Sends a template through the EmailJS REST API (works server-side, unlike
+ * the browser SDK). Never throws: returns whether EmailJS accepted the email
+ * so callers can report honestly.
  *
  * @returns {Promise<boolean>}
  */
-const sendVerificationEmail = async (email, verificationToken) => {
-  const { publicKey, serviceId, templateId } = environment.emailjs;
+const sendEmail = async (templateId, templateParams) => {
+  const { publicKey, serviceId } = environment.emailjs;
   if (!publicKey || !serviceId || !templateId) {
-    console.warn(
-      "EmailJS is not configured (EMAILJS_PUBLIC_KEY/EMAILJS_SERVICE_ID/" +
-        "EMAILJS_TEMPLATE_ID); skipping verification email."
-    );
+    console.warn("EmailJS is not configured; skipping email.");
     return false;
   }
-
-  const verificationLink = `${environment.cors.origin}/verify-email?token=${verificationToken}`;
 
   try {
     await axios.post(
@@ -46,27 +47,35 @@ const sendVerificationEmail = async (email, verificationToken) => {
         service_id: serviceId,
         template_id: templateId,
         user_id: publicKey,
-        template_params: {
-          to_email: email,
-          verification_link: verificationLink,
-        },
+        template_params: templateParams,
       },
       { timeout: 10000 }
     );
-    console.log(`Verification email sent to ${email}`);
     return true;
   } catch (error) {
-    console.error(
-      "Error sending verification email:",
-      error.response?.data || error.message
-    );
+    console.error("Error sending email:", error.response?.data || error.message);
     return false;
   }
 };
+
+const sendVerificationEmail = (email, token) =>
+  sendEmail(environment.emailjs.templateId, {
+    to_email: email,
+    verification_link: `${environment.cors.origin}/verify-email?token=${token}`,
+  });
+
+const sendPasswordResetEmail = (email, token) =>
+  sendEmail(environment.emailjs.resetTemplateId, {
+    to_email: email,
+    reset_link: `${environment.cors.origin}/reset-password?token=${token}`,
+  });
 
 export {
   generateToken,
   cookieOptions,
   generateEmailVerificationToken,
+  generateResetToken,
+  hashResetToken,
+  sendPasswordResetEmail,
   sendVerificationEmail,
 };

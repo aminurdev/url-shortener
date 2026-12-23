@@ -1,142 +1,64 @@
 "use client";
 
-import * as z from "zod";
-import React, { createContext, useState, useEffect, ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { AuthContextType, User } from "@/types";
+import axios from "axios";
+import { ReactNode, createContext, useCallback, useEffect, useMemo, useState } from "react";
+import { User } from "@/types";
 import apiInstance from "@/utils/apiInstance";
-import { AxiosError } from "axios";
-import { loginSchema, signUpSchema } from "@/schemas";
 
-// Create the context with a default value
-export const AuthContext = createContext<AuthContextType>({
-  user: null,
-  isAuthenticated: false,
-  signUp: async () => ({ message: "" }),
-  login: async () => ({ message: "" }),
-  logout: async () => ({ message: "" }),
-  isPending: false,
-});
+interface AuthContextType {
+  user: User | null;
+  /** True until the first session check has finished. */
+  isPending: boolean;
+  setUser: (user: User) => void;
+  /** Rejects with the request error when the credentials are refused. */
+  login: (values: { email: string; password: string }) => Promise<void>;
+  /** Resolves to whether the verification email was sent. */
+  signUp: (values: { name: string; email: string; password: string }) => Promise<boolean>;
+  logout: () => Promise<void>;
+}
 
-// Provider component
-export const AuthProvider: React.FC<{ children: ReactNode }> = ({
-  children,
-}) => {
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isPending, setIsPending] = useState(true);
-  const router = useRouter();
 
-  // Check authentication on initial load
   useEffect(() => {
-    const checkAuth = async () => {
-      setIsPending(true);
-      try {
-        const response = await apiInstance.get("/auth/me");
-        if (response.status === 200) {
-          setUser(response.data.user);
-          setIsAuthenticated(true);
-        } else {
-          setUser(null);
-          setIsAuthenticated(false);
-        }
-      } catch (error) {
-        setUser(null);
-        setIsAuthenticated(false);
-      } finally {
-        setIsPending(false);
-      }
-    };
+    apiInstance
+      .get<{ user: User }>("/auth/me")
+      .then((response) => setUser(response.data.user))
+      .catch(() => setUser(null))
+      .finally(() => setIsPending(false));
 
-    checkAuth();
-  }, [router]);
+    // A 401 later on means the session ended; signed-in pages then send the
+    // user to the login page and back.
+    const interceptor = apiInstance.interceptors.response.use(undefined, (error) => {
+      if (axios.isAxiosError(error) && error.response?.status === 401) setUser(null);
+      return Promise.reject(error);
+    });
+    return () => apiInstance.interceptors.response.eject(interceptor);
+  }, []);
 
-  // Sign Up method
-  const signUp = async (values: z.infer<typeof signUpSchema>) => {
-    setIsPending(true);
-    try {
-      const response = await apiInstance.post("/auth/register", values);
-      if (response?.data?.user) {
-        setUser(response?.data?.user);
-        setIsAuthenticated(true);
-        return { message: "Success" };
-      } else {
-        return { message: "An unexpected error occurred" };
-      }
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        return {
-          message: error.response?.data?.message || "Something went wrong",
-        };
-      } else {
-        return { message: "An unexpected error occurred" };
-      }
-    } finally {
-      setIsPending(false);
-    }
-  };
+  const login = useCallback<AuthContextType["login"]>(async (values) => {
+    const { data } = await apiInstance.post("/auth/login", values);
+    setUser(data.user);
+  }, []);
 
-  // Login method
-  const login = async (values: z.infer<typeof loginSchema>) => {
-    setIsPending(true);
-    try {
-      const response = await apiInstance.post("/auth/login", values);
-      if (response?.data?.user) {
-        setUser(response?.data?.user);
-        setIsAuthenticated(true);
-        return { message: "Success" };
-      } else {
-        return { message: "An unexpected error occurred" };
-      }
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        return {
-          message: error.response?.data?.message || "Something went wrong",
-        };
-      } else {
-        return { message: "An unexpected error occurred" };
-      }
-    } finally {
-      setIsPending(false);
-    }
-  };
+  const signUp = useCallback<AuthContextType["signUp"]>(async (values) => {
+    const { data } = await apiInstance.post("/auth/register", values);
+    setUser(data.user);
+    return data.emailSent;
+  }, []);
 
-  // Logout method
-  const logout = async () => {
-    setIsPending(true);
-    try {
-      const response = await apiInstance.post("/auth/logout");
-      if (response?.status === 200) {
-        setUser(null);
-        setIsAuthenticated(false);
-        return { message: "Logout Success" };
-      } else {
-        return { message: "An unexpected error occurred" };
-      }
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        return {
-          message: error.response?.data?.message || "Something went wrong",
-        };
-      } else {
-        return { message: "An unexpected error occurred" };
-      }
-    } finally {
-      setIsPending(false);
-    }
-  };
+  const logout = useCallback(async () => {
+    await apiInstance.post("/auth/logout");
+    setUser(null);
+  }, []);
 
-  // Context value
-  const contextValue = {
-    user,
-    isAuthenticated,
-    signUp,
-    login,
-    logout,
-    isPending,
-  };
-
-  return (
-    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
+  const value = useMemo(
+    () => ({ user, isPending, setUser, login, signUp, logout }),
+    [user, isPending, login, signUp, logout]
   );
-};
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

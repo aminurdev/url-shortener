@@ -1,7 +1,7 @@
 import React from "react";
 
 export const metadata = {
-  title: "Privacy Policy | URL Shortener",
+  title: "Privacy Policy",
   description: "Our privacy policy and data collection practices",
 };
 
@@ -11,12 +11,7 @@ export default function PrivacyPage() {
       <h1 className="text-3xl font-bold mb-6">Privacy Policy</h1>
 
       <p className="mb-6 text-sm text-muted-foreground">
-        Last updated:{" "}
-        {new Date().toLocaleDateString("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        })}
+        Last updated: December 23, 2026
       </p>
 
       <section className="mb-8">
@@ -113,6 +108,16 @@ export default function PrivacyPage() {
             companies and individuals to facilitate our Services, provide
             services on our behalf, or assist us in analyzing how our Services
             are used.
+          </li>
+          <li>
+            <strong>Click locations:</strong> When someone opens a short link,
+            we look up the approximate location (country, region and city) of
+            their IP address with{" "}
+            <a href="https://ip-api.com" className="text-primary underline">
+              ip-api.com
+            </a>
+            . The person who created the link sees that location, but never the
+            IP address.
           </li>
           <li>
             <strong>Legal Requirements:</strong> We may disclose your

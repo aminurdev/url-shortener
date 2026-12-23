@@ -1,22 +1,19 @@
+import { cookies } from "next/headers";
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
-import Breadcrumbs from "@/components/dashboard/breadcrumbs";
 import DashboardNav from "@/components/dashboard/dashboard-nav";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import ProtectedContext from "@/contexts/ProtectedContext";
 
-export default function DashboardLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // The sidebar remembers in this cookie whether it was collapsed
+  const isOpen = cookies().get("sidebar:state")?.value !== "false";
   return (
     <ProtectedContext>
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={isOpen}>
         <AppSidebar />
-        <SidebarInset>
+        <SidebarInset className="min-w-0 bg-canvas">
           <DashboardNav />
-          <div className="flex flex-1 flex-col gap-4 py-5 px-8 bg-gray-50">
-            <Breadcrumbs />
+          <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
             {children}
           </div>
         </SidebarInset>

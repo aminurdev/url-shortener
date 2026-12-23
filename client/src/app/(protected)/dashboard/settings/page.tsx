@@ -1,7 +1,8 @@
-import React from "react";
+import type { Metadata } from "next";
+import { Settings } from "@/components/settings/settings";
 
-const Settings = () => {
-  return <div>Settings</div>;
-};
+export const metadata: Metadata = { title: "Settings" };
 
-export default Settings;
+export default function Page() {
+  return <Settings />;
+}
