@@ -1,21 +1,22 @@
 {
-  "name": "shorten-redirect",
+  "name": "redirect-service",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "node --test"
+    "test": "node --test \"test/*.test.js\""
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Shorten URL redirect, ip-api.com geolocation, and chat Open Graph preview service",
   "dependencies": {
     "axios": "^1.7.7",
     "dotenv": "^16.4.5",
     "express": "^4.21.0",
     "express-device": "^0.4.2",
-    "mongoose": "^8.6.2"
+    "mongoose": "^8.6.2",
+    "qrcode": "^1.5.4"
   }
 }

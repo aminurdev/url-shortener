@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { BarChart3, Link2, QrCode, SlidersHorizontal } from "lucide-react";
 import { ShortenForm } from "@/components/landing/shorten-form";
 
@@ -58,6 +59,22 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+=======
+import AboutLinks from "@/components/public/about";
+import Action from "@/components/public/action";
+import Hero from "@/components/public/hero";
+import QRCode from "@/components/public/qr-generator";
+import { Testimonials } from "@/components/public/testimonial";
+
+export default function Home() {
+  return (
+    <div className="">
+      <Hero />
+      <Action />
+      <AboutLinks />
+      <QRCode />
+      <Testimonials />
+>>>>>>> 9fff1dd0bef20d5a120e3c532d4f429ec0c5b138
     </div>
   );
 }

@@ -1,21 +1,31 @@
 "use client";
 
+<<<<<<< HEAD
 import { useRouter } from "next/navigation";
 import { ReactNode, useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+=======
+>>>>>>> 9fff1dd0bef20d5a120e3c532d4f429ec0c5b138
 import { useAuth } from "@/hooks/use-auth";
+import { usePathname, useRouter } from "next/navigation";
+import React, { useEffect } from "react";
 
-/** Renders its children for signed-in users; sends everyone else to log in. */
-export default function ProtectedContext({ children }: { children: ReactNode }) {
-  const { user, isPending } = useAuth();
+const ProtectedContext = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
+  const pathname = usePathname();
+  const { isPending, isAuthenticated } = useAuth();
 
   useEffect(() => {
-    if (isPending || user) return;
-    const here = window.location.pathname + window.location.search;
-    router.replace(`/login?next=${encodeURIComponent(here)}`);
-  }, [isPending, user, router]);
+    if (!isPending && !isAuthenticated) {
+      const next =
+        pathname && pathname !== "/dashboard"
+          ? `?redirect=${encodeURIComponent(pathname)}`
+          : "";
+      router.replace(`/login${next}`);
+    }
+  }, [isPending, isAuthenticated, pathname, router]);
 
+<<<<<<< HEAD
   return user ? <>{children}</> : <DashboardShellSkeleton />;
 }
 
@@ -91,3 +101,20 @@ function DashboardShellSkeleton() {
     </div>
   );
 }
+=======
+  if (isPending) {
+    return (
+      <div className="flex flex-col gap-3 justify-center items-center w-full min-h-screen bg-background">
+        <div className="custom-loader" />
+        <p className="text-sm text-muted-foreground">Loading your workspace…</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) return null;
+
+  return <>{children}</>;
+};
+
+export default ProtectedContext;
+>>>>>>> 9fff1dd0bef20d5a120e3c532d4f429ec0c5b138

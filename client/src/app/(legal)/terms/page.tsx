@@ -1,7 +1,7 @@
 import React from "react";
 
 export const metadata = {
-  title: "Terms of Service",
+  title: "Terms of Service | URL Shortener",
   description: "Terms and conditions for using our URL shortener service",
 };
 
@@ -11,7 +11,12 @@ export default function TermsPage() {
       <h1 className="text-3xl font-bold mb-6">Terms of Service</h1>
 
       <p className="mb-6 text-sm text-muted-foreground">
-        Last updated: December 23, 2026
+        Last updated:{" "}
+        {new Date().toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        })}
       </p>
 
       <section className="mb-8">

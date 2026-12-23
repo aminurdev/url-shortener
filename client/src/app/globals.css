@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+<<<<<<< HEAD
     /* Neutral, restrained palette: crisp white surfaces on a soft off-white canvas */
     --canvas: 0 0% 98%;
     --background: 0 0% 100%;
@@ -96,32 +97,153 @@
     --chat-text: 200 20% 93%;
     --chat-muted: 165 18% 70%;
     --chat-link: 199 90% 70%;
+=======
+    --background: 0 0% 100%;
+    --foreground: 222.2 47.4% 11.2%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 47.4% 11.2%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47.4% 11.2%;
+    --primary: 226 70% 55%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 224 76% 96%;
+    --accent-foreground: 226 70% 45%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 226 70% 55%;
+    --radius: 0.625rem;
+    --chart-1: 226 70% 55%;
+    --chart-2: 162 63% 41%;
+    --chart-3: 32 95% 54%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 342 75% 55%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222.2 47.4% 11.2%;
+    --sidebar-primary: 226 70% 55%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 224 76% 96%;
+    --sidebar-accent-foreground: 226 70% 45%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-ring: 226 70% 55%;
   }
 
+  .dark {
+    --background: 224 35% 7%;
+    --foreground: 210 40% 98%;
+    --card: 224 28% 10%;
+    --card-foreground: 210 40% 98%;
+    --popover: 224 28% 10%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 224 85% 65%;
+    --primary-foreground: 224 35% 8%;
+    --secondary: 222 25% 15%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 25% 15%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 224 30% 18%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 68% 52%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 222 22% 18%;
+    --input: 222 22% 18%;
+    --ring: 224 85% 65%;
+    --chart-1: 224 85% 65%;
+    --chart-2: 162 63% 48%;
+    --chart-3: 32 95% 58%;
+    --chart-4: 280 70% 65%;
+    --chart-5: 342 78% 60%;
+
+    --sidebar-background: 224 32% 9%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-primary: 224 85% 65%;
+    --sidebar-primary-foreground: 224 35% 8%;
+    --sidebar-accent: 224 30% 17%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 222 22% 16%;
+    --sidebar-ring: 224 85% 65%;
+>>>>>>> 9fff1dd0bef20d5a120e3c532d4f429ec0c5b138
+  }
+}
+
+@layer base {
   * {
     @apply border-border;
   }
-  html {
-    @apply scroll-smooth;
-  }
   body {
-    @apply bg-canvas font-sans text-foreground;
+    @apply bg-background text-foreground font-sans;
   }
-  h1,
-  h2,
-  h3 {
-    @apply text-balance;
-  }
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    ::before,
-    ::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
+.hero-text {
+  animation: textAnimate 6s linear infinite;
+  background-image: linear-gradient(110deg, #4338ca, #6366f1, #0ea5e9, #4338ca);
+  background-size: 200%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.dark .hero-text {
+  background-image: linear-gradient(110deg, #818cf8, #38bdf8, #c084fc, #818cf8);
+}
+
+@keyframes textAnimate {
+  0% {
+    background-position: 0;
   }
+  100% {
+    background-position: 200%;
+  }
+}
+
+.custom-loader {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  border-radius: 50%;
+  mask: radial-gradient(farthest-side, #0000 40%, #000 41%);
+  -webkit-mask: radial-gradient(farthest-side, #0000 40%, #000 41%);
+  background: linear-gradient(0deg, hsl(var(--primary) / 0.5) 50%, hsl(var(--primary)) 0)
+      center/4px 100%,
+    linear-gradient(90deg, hsl(var(--primary) / 0.25) 50%, hsl(var(--primary) / 0.75) 0)
+      center/100% 4px;
+  background-repeat: no-repeat;
+  animation: s3 1s infinite steps(12);
+}
+
+.custom-loader::before,
+.custom-loader::after {
+  content: "";
+  grid-area: 1/1;
+  border-radius: 50%;
+  background: inherit;
+  opacity: 0.915;
+  transform: rotate(30deg);
+}
+
+.custom-loader::after {
+  opacity: 0.83;
+  transform: rotate(60deg);
+}
+
+@keyframes s3 {
+  100% {
+    transform: rotate(1turn);
+  }
+}
+
+.ellipsis-clamp {
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

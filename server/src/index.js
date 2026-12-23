@@ -20,8 +20,8 @@ const app = express();
 // Required for correct client IPs (rate limiting) behind Vercel/proxies
 app.set("trust proxy", 1);
 
-// Icons are uploaded as base64 data URLs inside the JSON body
-app.use(express.json({ limit: "600kb" }));
+// 2 MB limit supports base64-encoded custom link icons and user avatars
+app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 
 app.use(helmet());
@@ -31,7 +31,7 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 
 app.use(mongoSanitize());
 
@@ -52,9 +52,13 @@ const passport = configurePassport();
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Home page
+// Health & root endpoints
 app.get("/", (req, res) => {
-  res.status(200).send({ message: "Welcome to our web app!" });
+  res.status(200).send({ message: "Welcome to the Shorten API!" });
+});
+
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
 });
 
 // Routes
@@ -67,14 +71,12 @@ app.use((req, res) => {
   res.status(404).send({ message: "404 Not Found." });
 });
 
-// Global Error Handler (must be registered after routes; Express 4 only
-// forwards synchronous errors here, so route handlers still use try/catch)
+// Global Error Handler
 app.use((err, req, res, next) => {
-  // body-parser errors (too large, malformed JSON) carry a 4xx status
-  if (err.status >= 400 && err.status < 500) {
-    return res.status(err.status).json({
-      message: err.status === 413 ? "The upload is too large" : "Invalid request",
-    });
+  if (err?.type === "entity.too.large") {
+    return res
+      .status(413)
+      .json({ message: "Payload too large. Please use a smaller image." });
   }
   console.error(err.stack);
   res.status(500).json({
