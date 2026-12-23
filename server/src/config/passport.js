@@ -1,7 +1,16 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { environment } from "./environment.js";
+import { environment } from "../config/environment.js";
 import { User } from "../models/user.model.js";
+
+const googleConfigured = Boolean(
+  environment.google.clientId &&
+    environment.google.clientSecret &&
+    environment.google.callbackUrl
+);
+
+/** Whether Google OAuth credentials are available. */
+export const isGoogleConfigured = () => googleConfigured;
 
 export const configurePassport = () => {
   // Serialize user for session
@@ -18,6 +27,16 @@ export const configurePassport = () => {
       done(error);
     }
   });
+
+  if (!googleConfigured) {
+    // Don't crash the whole server over missing OAuth creds; the
+    // /auth/google route reports 503 instead.
+    console.warn(
+      "Google OAuth is not configured (GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/" +
+        "GOOGLE_CALLBACK_URL); /auth/google will be unavailable."
+    );
+    return passport;
+  }
 
   // Google OAuth Strategy
   passport.use(

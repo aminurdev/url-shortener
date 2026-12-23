@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
 import {
   cookieOptions,
@@ -30,13 +31,18 @@ export const register = async (req, res, next) => {
       provider: "local",
     });
 
+    // Generate email verification token and persist it so the
+    // verify-email endpoint can match (and single-use) the link.
+    const verificationToken = generateEmailVerificationToken(user._id);
+    user.emailVerificationToken = verificationToken;
+
     await user.save();
 
-    // Generate email verification token
-    const verificationToken = generateEmailVerificationToken(user._id);
-
-    // Send verification email
-    await sendVerificationEmail(email, verificationToken);
+    // Send verification email (returns false if delivery failed)
+    const emailSent = await sendVerificationEmail(email, verificationToken);
+    if (!emailSent) {
+      console.warn(`Verification email could not be sent to ${email}`);
+    }
 
     // Generate auth token
     const token = generateToken(user);
@@ -45,8 +51,10 @@ export const register = async (req, res, next) => {
     res.cookie("token", token, cookieOptions);
 
     res.status(201).json({
-      message:
-        "User registered successfully. Please check your email for the verification link.",
+      message: emailSent
+        ? "User registered successfully. Please check your email for the verification link."
+        : "User registered successfully, but the verification email could not be sent.",
+      emailSent,
       user: {
         id: user._id,
         name: user.name,
@@ -55,13 +63,14 @@ export const register = async (req, res, next) => {
       },
     });
   } catch (error) {
+    console.error("Error registering user:", error);
     res
       .status(500)
       .json({ message: "Error creating user. Please try again later." });
   }
 };
 
-export const login = async (req, res, next) => {
+export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -87,10 +96,53 @@ export const login = async (req, res, next) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        isEmailVerified: user.isEmailVerified,
       },
     });
   } catch (error) {
+    console.error("Error logging in:", error);
     res.status(500).json({ message: "Login failed. Please try again later." });
+  }
+};
+
+/**
+ * Verify a user's email address from the token in the emailed link.
+ * Stateless JWT signature check + single-use match against the stored token.
+ */
+export const verifyEmail = async (req, res) => {
+  try {
+    const { token } = req.query;
+    if (!token) {
+      return res.status(400).json({ message: "Verification token is required" });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(token, environment.jwt.secret);
+    } catch (error) {
+      return res
+        .status(400)
+        .json({ message: "Invalid or expired verification link" });
+    }
+
+    const user = await User.findOne({
+      _id: decoded.userId,
+      emailVerificationToken: token,
+    });
+    if (!user) {
+      return res
+        .status(400)
+        .json({ message: "Verification link is invalid or already used" });
+    }
+
+    user.isEmailVerified = true;
+    user.emailVerificationToken = undefined;
+    await user.save();
+
+    res.json({ message: "Email verified successfully" });
+  } catch (error) {
+    console.error("Error verifying email:", error);
+    res.status(500).json({ message: "Failed to verify email" });
   }
 };
 
@@ -110,17 +162,19 @@ export const getCurrentUser = (req, res) => {
 };
 
 export const logout = (req, res) => {
-  // Clear the token cookie
+  // Clear the token cookie (attributes must match how it was set)
   res.clearCookie("token", {
     httpOnly: true,
-    secure: environment.nodeEnv === "production",
-    sameSite: "strict",
+    secure: cookieOptions.secure,
+    sameSite: cookieOptions.sameSite,
+    path: "/",
   });
 
   // If using passport and session
   if (req.logout) {
     req.logout((err) => {
       if (err) {
+        console.error("Error logging out:", err);
         return res.status(500).json({ message: "Error logging out" });
       }
 
@@ -128,6 +182,7 @@ export const logout = (req, res) => {
       if (req.session) {
         req.session.destroy((err) => {
           if (err) {
+            console.error("Error destroying session:", err);
             return res
               .status(500)
               .json({ message: "Error destroying session" });
