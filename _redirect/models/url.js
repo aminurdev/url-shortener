@@ -20,7 +20,29 @@ const urlSchema = new mongoose.Schema(
     },
     qrCode: { type: String },
     title: { type: String },
+    // Favicon of the destination page
     logo: { type: String },
+
+    // Chat preview: anything the user set here overrides the destination's
+    // own Open Graph tags when the short link is pasted into a chat app.
+    titleIsCustom: { type: Boolean, default: false },
+    description: { type: String },
+    icon: {
+      // Excluded from queries unless asked for: it can be a few hundred KB
+      data: { type: Buffer, select: false },
+      contentType: { type: String },
+      width: { type: Number },
+      height: { type: Number },
+      hash: { type: String },
+    },
+    // What the destination page said about itself when the link was saved
+    destinationMeta: {
+      title: { type: String },
+      description: { type: String },
+      image: { type: String },
+    },
+
+    tags: [{ type: String }],
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -53,6 +75,7 @@ const urlSchema = new mongoose.Schema(
     uniqueVisitors: { type: Number, default: 0 },
     uniqueVisitorIds: [{ type: String }],
     browserStats: { type: Map, of: Number, default: {} },
+    osStats: { type: Map, of: Number, default: {} },
     deviceStats: { type: Map, of: Number, default: {} },
     locationStats: { type: Map, of: Number, default: {} },
     clickTrends: { type: Map, of: Number, default: {} },

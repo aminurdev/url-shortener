@@ -10,6 +10,7 @@ import { configurePassport } from "./config/passport.js";
 import { environment } from "./config/environment.js";
 import authRoutes from "./routes/auth.routes.js";
 import urlRoutes from "./routes/url.routes.js";
+import newsletterRoutes from "./routes/newsletter.routes.js";
 
 // Connect to database
 connectDB();
@@ -19,7 +20,8 @@ const app = express();
 // Required for correct client IPs (rate limiting) behind Vercel/proxies
 app.set("trust proxy", 1);
 
-app.use(express.json());
+// Icons are uploaded as base64 data URLs inside the JSON body
+app.use(express.json({ limit: "600kb" }));
 app.use(cookieParser());
 
 app.use(helmet());
@@ -58,6 +60,7 @@ app.get("/", (req, res) => {
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/url", urlRoutes);
+app.use("/api/newsletter", newsletterRoutes);
 
 // 404 Route
 app.use((req, res) => {
@@ -67,6 +70,12 @@ app.use((req, res) => {
 // Global Error Handler (must be registered after routes; Express 4 only
 // forwards synchronous errors here, so route handlers still use try/catch)
 app.use((err, req, res, next) => {
+  // body-parser errors (too large, malformed JSON) carry a 4xx status
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({
+      message: err.status === 413 ? "The upload is too large" : "Invalid request",
+    });
+  }
   console.error(err.stack);
   res.status(500).json({
     message: "Something went wrong!",

@@ -1,14 +1,8 @@
-import { DashboardHome } from "@/components/dashboard/dashboard-home";
-import React from "react";
+import type { Metadata } from "next";
+import { Overview } from "@/components/dashboard/overview";
 
-const Dashboard = () => {
-  return (
-    <div>
-      <div className="pt-5">
-        <DashboardHome />
-      </div>
-    </div>
-  );
-};
+export const metadata: Metadata = { title: "Overview" };
 
-export default Dashboard;
+export default function Page() {
+  return <Overview />;
+}

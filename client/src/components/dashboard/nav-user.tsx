@@ -1,14 +1,12 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, Settings2, Sparkles } from "lucide-react";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ChevronsUpDown, LogOut, Moon, Settings2, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import Link from "next/link";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -18,117 +16,54 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { useRouter } from "next/navigation";
+import { UserAvatar } from "@/components/user-avatar";
 import { useAuth } from "@/hooks/use-auth";
-import { useToast } from "@/hooks/use-toast";
-import { User } from "@/types";
-import Link from "next/link";
+import { toast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/utils/apiInstance";
 
-interface NavUserProps {
-  user: User;
-}
-export function NavUser({ user }: NavUserProps) {
+export function NavUser() {
   const { isMobile } = useSidebar();
-  const { logout } = useAuth();
-  const router = useRouter();
-  const { toast } = useToast();
+  const { user, logout } = useAuth();
+  const { resolvedTheme, setTheme } = useTheme();
+  if (!user) return null;
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      router.push("/login");
-    } catch (error) {
-      if (error instanceof Error) {
-        console.error("Error during logout:", error);
-
-        toast({
-          variant: "destructive",
-          description: error.message,
-        });
-      } else {
-        console.error("Unexpected error:", error);
-        toast({
-          variant: "destructive",
-          description: "An unexpected error occurred",
-        });
-      }
-    }
-  };
+  const isDark = resolvedTheme === "dark";
+  const handleLogout = () =>
+    // Signed-in pages redirect to the login page by themselves
+    logout().catch((error) =>
+      toast({ variant: "destructive", description: getErrorMessage(error) })
+    );
 
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg">
-                  {user.name
-                    .split(" ")
-                    .slice(0, 2)
-                    .map((word) => word.charAt(0).toUpperCase())
-                    .join("")}
-                </AvatarFallback>{" "}
-              </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">{user.name}</span>
-                <span className="truncate text-xs">{user.email}</span>
+            <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
+              <UserAvatar user={user} />
+              <div className="grid flex-1 text-left leading-tight">
+                <span className="truncate text-sm font-medium text-foreground">{user.name}</span>
+                <span className="truncate text-xs text-muted-foreground">{user.email}</span>
               </div>
-              <ChevronsUpDown className="ml-auto size-4" />
+              <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+            className="w-[--radix-dropdown-menu-trigger-width] min-w-52"
             side={isMobile ? "bottom" : "right"}
             align="end"
-            sideOffset={4}
           >
-            <DropdownMenuLabel className="p-0 font-normal">
-              <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage src={user.avatar} alt={user.name} />
-                  <AvatarFallback className="rounded-lg">
-                    {user.name
-                      .split(" ")
-                      .slice(0, 2)
-                      .map((word) => word.charAt(0).toUpperCase())
-                      .join("")}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">{user.name}</span>
-                  <span className="truncate text-xs">{user.email}</span>
-                </div>
-              </div>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem className="flex items-center gap-3 cursor-pointer">
-                <Sparkles />
-                Upgrade to Pro
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              {" "}
-              <Link href="/user/settings">
-                <DropdownMenuItem className="flex items-center gap-3 cursor-pointer">
-                  <Settings2 />
-                  Settings
-                </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/dashboard/settings">
+                <Settings2 /> Settings
               </Link>
-            </DropdownMenuGroup>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setTheme(isDark ? "light" : "dark")}>
+              {isDark ? <Sun /> : <Moon />} {isDark ? "Light" : "Dark"} theme
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="flex items-center gap-3 cursor-pointer"
-              onClick={handleLogout}
-            >
-              <LogOut />
-              Log out
+            <DropdownMenuItem onSelect={handleLogout}>
+              <LogOut /> Log out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

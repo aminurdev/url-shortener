@@ -1,16 +1,11 @@
-import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
-import React from "react";
+import { TriangleAlert } from "lucide-react";
 
-interface FormErrorProps {
-  message?: string;
-}
-
-export const FormError = ({ message }: FormErrorProps) => {
-  if (!message) return null;
-  return (
-    <div className="bg-destructive/15 px-4 py-2 rounded-md flex items-center gap-x-2 text-sm text-destructive">
-      <ExclamationTriangleIcon className="h-4 w-4" />
-      <p>{message}</p>
-    </div>
-  );
-};
+export const FormError = ({ message }: { message?: string | null }) =>
+  message ? (
+    <p
+      role="alert"
+      className="flex items-center gap-2 rounded-md bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
+    >
+      <TriangleAlert className="h-4 w-4 shrink-0" /> {message}
+    </p>
+  ) : null;

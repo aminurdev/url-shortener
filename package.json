@@ -5,7 +5,7 @@
     "server": "cd server && npm run dev",
     "redirect": "cd _redirect && npm run dev",
     "dev": "concurrently \"npm run client\" \"npm run server\" \"npm run redirect\"",
-    "test": "cd server && npm test",
+    "test": "cd server && npm test && cd ../_redirect && npm test",
     "add:c": "cd client && npm install",
     "add:s": "cd server && npm install"
   },

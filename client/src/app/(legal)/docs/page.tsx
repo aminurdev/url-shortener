@@ -1,120 +1,163 @@
-import React from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ReactNode } from "react";
 
-export const metadata = {
-  title: "Documentation | URL Shortener",
-  description: "Learn how to use our URL shortener service",
+export const metadata: Metadata = {
+  title: "Help",
+  description: "How to shorten links, change their chat preview, and read your analytics.",
 };
 
-export default function DocsPage() {
-  return (
-    <div className="max-w-3xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6">Documentation</h1>
-
-      <section className="mb-10">
-        <h2 className="text-2xl font-semibold mb-4">Getting Started</h2>
-        <div className="space-y-4">
-          <p>
-            Welcome to the URL Shortener documentation. This guide will help you
-            understand how to use our service to create, manage, and track
-            shortened URLs.
-          </p>
-          <p>
-            Our URL shortener allows you to convert long, unwieldy URLs into
-            short, memorable links that are easier to share and track.
-          </p>
-        </div>
-      </section>
-
-      <section className="mb-10">
-        <h2 className="text-2xl font-semibold mb-4">
-          How to Create a Shortened URL
-        </h2>
-        <div className="space-y-4">
-          <ol className="list-decimal pl-5 space-y-2">
-            <li>Sign up for an account or log in to your existing account.</li>
-            <li>Navigate to the Dashboard.</li>
-            <li>Click on &quot;Create New Link&quot; button.</li>
-            <li>Enter the long URL you want to shorten.</li>
-            <li>Optionally, customize the short link or add tags.</li>
-            <li>Click &quot;Create&quot; to generate your shortened URL.</li>
-          </ol>
-        </div>
-      </section>
-
-      <section className="mb-10">
-        <h2 className="text-2xl font-semibold mb-4">Features</h2>
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-xl font-medium mb-2">URL Shortening</h3>
-            <p>
-              Convert long URLs into short, manageable links that redirect to
-              your original URL.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="text-xl font-medium mb-2">QR Codes</h3>
-            <p>
-              Generate QR codes for your shortened URLs for easy mobile access
-              and offline marketing materials.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="text-xl font-medium mb-2">Analytics</h3>
-            <p>
-              Track clicks, geographic data, referrers, devices, and other
-              metrics for your shortened URLs.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="text-xl font-medium mb-2">Custom Links</h3>
-            <p>
-              Create branded and memorable custom short links instead of using
-              randomly generated characters.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="text-xl font-medium mb-2">Link Management</h3>
-            <p>
-              Organize, edit, and manage all your shortened URLs in one place.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mb-10">
-        <h2 className="text-2xl font-semibold mb-4">API Documentation</h2>
+const TOPICS: { id: string; title: string; content: ReactNode }[] = [
+  {
+    id: "shorten",
+    title: "Shorten a link",
+    content: (
+      <>
         <p>
-          Our URL shortener also provides a RESTful API for developers who want
-          to integrate our service into their applications. The API allows you
-          to programmatically create, manage, and track shortened URLs.
-        </p>
-        <div className="mt-4 p-4 bg-muted rounded-md">
-          <p className="font-mono">
-            Base URL: <code>https://api.urlshortener.com/v1</code>
-          </p>
-        </div>
-        <p className="mt-4">
-          For detailed API documentation, please contact our support team.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="text-2xl font-semibold mb-4">Support</h2>
-        <p>
-          If you have any questions or issues, please contact our support team
-          at{" "}
-          <a
-            href="mailto:support@urlshortener.com"
-            className="text-primary underline"
+          Paste a URL on your{" "}
+          <Link href="/dashboard" className="font-medium text-primary hover:underline">
+            overview
+          </Link>{" "}
+          and choose Shorten. To pick the address, title or icon first, choose{" "}
+          <Link
+            href="/dashboard/links/create"
+            className="font-medium text-primary hover:underline"
           >
-            support@urlshortener.com
-          </a>
+            Create link
+          </Link>{" "}
+          instead.
         </p>
-      </section>
+        <p>
+          A custom address can have 3 to 30 letters, numbers, hyphens and underscores. Capital
+          letters matter: <code>Sale</code> and <code>sale</code> are different links.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "preview",
+    title: "Choose what people see in a chat",
+    content: (
+      <>
+        <p>
+          When you send a link, apps like WhatsApp, Messenger and Telegram show a small card with a
+          title and picture. Under Chat preview you can set the icon, title and description of that
+          card. Anything you leave empty comes from the page the link opens.
+        </p>
+        <p>
+          Any image works as an icon. It’s resized to a 512 × 512 square, and transparent areas
+          become white.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "old-preview",
+    title: "The chat still shows the old title or icon",
+    content: (
+      <>
+        <p>
+          Chat apps remember the card of a link they’ve seen before, often for days. Messages you
+          already sent keep the old card.
+        </p>
+        <p>
+          To see a change straight away, add something to the end when you send it, like{" "}
+          <code>?2</code>, or give the link a new address. For Facebook and Messenger you can also
+          refresh the card with the{" "}
+          <a
+            href="https://developers.facebook.com/tools/debug/"
+            className="font-medium text-primary hover:underline"
+          >
+            Sharing Debugger
+          </a>
+          .
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "edit",
+    title: "Edit, archive or delete a link",
+    content: (
+      <>
+        <p>
+          You can change where a link goes at any time, and everyone who has it will reach the new
+          page. If you change its address, the old address stops working.
+        </p>
+        <p>
+          Archiving turns a link off but keeps its clicks, and you can restore it later. Deleting
+          removes both for good.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "expiry",
+    title: "When links expire",
+    content: (
+      <p>
+        A new link works for one month unless you choose another date or Never. After that, visitors
+        see a page that says it has expired. Set a later date to bring it back.
+      </p>
+    ),
+  },
+  {
+    id: "clicks",
+    title: "What counts as a click",
+    content: (
+      <>
+        <p>
+          Every time a person opens the link or scans its QR code. Chat apps loading the preview,
+          search engines and other bots aren’t counted.
+        </p>
+        <p>
+          Locations come from the visitor’s network, so they’re approximate and some are unknown.
+          “Direct or chat app” means the app didn’t say where the visitor came from, which is
+          normal for WhatsApp.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "qr",
+    title: "Print a QR code",
+    content: (
+      <p>
+        Open a link’s QR code to change its colour and download it. Use the SVG for print, since it
+        stays sharp at any size. The code holds the short link, so you can change the destination
+        after printing, but not the address.
+      </p>
+    ),
+  },
+];
+
+export default function HelpPage() {
+  return (
+    <div className="mx-auto grid grid-cols-1 max-w-5xl gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Help</h1>
+        <nav aria-label="Topics" className="mt-5 lg:sticky lg:top-24">
+          <ul className="space-y-2 text-sm text-muted-foreground">
+            {TOPICS.map(({ id, title }) => (
+              <li key={id}>
+                <a href={`#${id}`} className="hover:text-foreground">
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <div className="divide-y">
+        {TOPICS.map(({ id, title, content }) => (
+          <section key={id} id={id} className="scroll-mt-20 py-7 first:pt-0">
+            <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+            <div className="mt-2.5 max-w-prose space-y-3 leading-relaxed text-muted-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-sm [&_code]:text-foreground">
+              {content}
+            </div>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

@@ -21,7 +21,7 @@ if (!process.env.CORS_ORIGIN) {
 }
 
 export const environment = {
-  port: process.env.PORT || 3000,
+  port: process.env.PORT || 4000,
   nodeEnv: process.env.NODE_ENV || "development",
 
   database: {
@@ -34,7 +34,7 @@ export const environment = {
   },
 
   // Public base URL of the redirect service; short links are built from it.
-  baseUrl: process.env.BASE_URL,
+  baseUrl: process.env.BASE_URL.replace(/\/+$/, ""),
 
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID,
@@ -46,6 +46,7 @@ export const environment = {
     publicKey: process.env.EMAILJS_PUBLIC_KEY,
     serviceId: process.env.EMAILJS_SERVICE_ID,
     templateId: process.env.EMAILJS_TEMPLATE_ID,
+    resetTemplateId: process.env.EMAILJS_RESET_TEMPLATE_ID,
   },
 
   cors: {

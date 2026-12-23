@@ -1,24 +1,37 @@
-# URL Shortener & QR Code Generator
+# Shorten
 
-This project is a **URL Shortener** and **QR Code Generator** web application that allows users to shorten URLs, generate dynamic QR codes, and track analytics for the links. It includes a custom authentication system with **Google OAuth 2.0** integration and email/password sign-in.
+A URL shortener with custom link previews, QR codes and click analytics.
 
 ## Features
 
-### Core Features
+- **Your own link preview**: give a short link a title, description and icon.
+  WhatsApp, Messenger, Telegram, Slack and other chat apps show them when the
+  link is sent. The form previews the card while you type.
+- **Links**: custom address, expiry date, tags, search, archive, edit the
+  destination later, CSV export.
+- **QR codes**: six colours, PNG and SVG download.
+- **Analytics**: clicks per day, visitors, countries and cities, sources,
+  devices, browsers, per link and for the whole account. Bots and chat apps
+  loading a preview aren't counted.
+- **Accounts**: email and password or Google sign-in, email verification,
+  password reset, profile and photo.
+- Light and dark theme, keyboard search (Ctrl/⌘ K), works on phones.
 
-- **URL Shortening**: Shorten any URL with optional custom aliases.
-- **QR Code Generation**: Generate and manage QR codes for your links.
-- **Link Analytics**: Track clicks, devices, browsers, referrers, and locations.
-- **Link Lifecycle**: Links can be archived and expire automatically (enforced at redirect time).
-- **Email Verification**: Email/password accounts receive a verification link.
+> Not implemented: 2FA, bulk shortening, password-protected links, branded
+> domains.
 
-### Authentication
+## How link previews work
 
-- **Google Sign-In** (OAuth 2.0)
-- **Email and Password Sign-In** with HTTP-only JWT cookies
+Chat apps fetch a link and read its Open Graph tags. When one of them opens a
+short link that has a custom title, description or icon, the redirect service
+answers with a small page holding those tags. Everyone else is redirected
+straight away. Links without customisation redirect the chat app too, so it
+shows the destination's own preview.
 
-> Not yet implemented: 2FA, GitHub sign-in, bulk shortening, password-protected
-> links, and branded domains.
+- Preview icons must be reachable over public HTTPS, so previews don't work for
+  links on `localhost`.
+- Chat apps cache previews. After an edit, add something like `?2` to the link
+  to see the new one.
 
 ## Project Structure
 
@@ -27,11 +40,15 @@ Three workspaces, installed and run from the repo root:
 | Directory  | What it is                                                                  |
 | ---------- | --------------------------------------------------------------------------- |
 | `client/`  | Next.js 14 frontend (dashboard, marketing pages, image-proxy API route)     |
-| `server/`  | Express API: auth, link CRUD, analytics (`/api/auth`, `/api/url`)           |
+| `server/`  | Express API: accounts, links, analytics, newsletter (`/api/*`)              |
 | `_redirect/` | The redirect service that serves `/:shortId` short links and records clicks |
 
-Short links point at the **redirect service** (`BASE_URL`), while the dashboard
-talks to the **API server** (`NEXT_PUBLIC_API_BASE_URL`).
+The browser calls `/api` on the web app, which proxies to the API server
+(`API_URL`), so there are no CORS or third-party cookie problems. Short links
+point at the redirect service (`BASE_URL`).
+
+The link schema exists twice, in `server/src/models/url.model.js` and
+`_redirect/models/url.js`. Keep them in sync.
 
 ## Tech Stack
 
@@ -40,7 +57,7 @@ talks to the **API server** (`NEXT_PUBLIC_API_BASE_URL`).
 - **Database**: MongoDB (Mongoose)
 - **Authentication**: JWT (HTTP-only cookies) + Google OAuth via Passport
 - **QR Code Generation**: `qrcode` npm package
-- **Analytics**: click history, per-day trends, browser/device/location stats
+- **Click locations**: [ip-api.com](https://ip-api.com/docs/api:json)
 
 ## Installation
 
@@ -70,16 +87,27 @@ cp _redirect/.env.example _redirect/.env
 
 Key variables:
 
-| Variable                    | Workspace | Purpose                                              |
-| --------------------------- | --------- | ---------------------------------------------------- |
-| `MONGODB_URI`               | server, `_redirect` | MongoDB connection string (required)      |
-| `JWT_SECRET`                | server, client | Secret for signing/verifying JWTs (required)    |
-| `BASE_URL`                  | server    | Public URL of the redirect service (required)        |
-| `CORS_ORIGIN`               | server    | Frontend origin allowed to call the API               |
-| `NEXT_PUBLIC_API_BASE_URL`  | client    | API base URL including `/api` prefix                  |
-| `IP_INFO_TOKEN`             | `_redirect` | Optional ipinfo.io token for click geolocation    |
-| `EMAILJS_*`                 | server    | Optional EmailJS config for verification emails       |
-| `GOOGLE_CLIENT_ID` etc.     | server    | Optional Google OAuth credentials                     |
+| Variable | Workspace | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | server, `_redirect` | MongoDB connection string (required, same database for both) |
+| `JWT_SECRET` | server | Secret for signing JWTs (required) |
+| `BASE_URL` | server | Public URL of the redirect service (required) |
+| `CORS_ORIGIN` | server | URL of the web app, also used in emailed links |
+| `EMAILJS_*` | server | Optional: verification and password reset emails |
+| `GOOGLE_CLIENT_ID` etc. | server | Optional: Google sign-in |
+| `API_URL` | client | Where the API server runs |
+| `NEXT_PUBLIC_API_BASE_URL` | client | Optional: call the API directly instead of through the proxy |
+| `NEXT_PUBLIC_APP_URL` | client | Public URL of the web app |
+| `APP_URL` | `_redirect` | URL of the web app, linked from the not-found and expired pages |
+| `IP_API_KEY` | `_redirect` | Optional: ip-api.com pro key |
+
+Password reset needs a second EmailJS template (`EMAILJS_RESET_TEMPLATE_ID`)
+with the variables `{{to_email}}` and `{{reset_link}}`. "Forgot your password?"
+is hidden until it's set.
+
+**ip-api.com:** the free endpoint needs no key, allows 45 lookups a minute and is
+for **non-commercial use only**. Clicks over the limit are still counted, without
+a location. For commercial use, set `IP_API_KEY`.
 
 The server fails fast at startup with a clear message if a required variable
 is missing.
@@ -91,22 +119,17 @@ is missing.
 npm run dev
 ```
 
-Visit the frontend at `http://localhost:3000`.
-
-## Usage
-
-1. **Sign Up / Sign In**: sign up with Google or email/password, then confirm
-   the email via the verification link (email delivery requires EmailJS config).
-2. **Shorten URL**: enter a long URL (optionally with a custom alias) and click **Shorten**.
-3. **Generate QR Code**: enable the QR option when creating a link.
-4. **Analytics**: track clicks, devices, browsers, referrers, and locations.
-5. **Manage Links**: edit, archive, or delete your shortened links.
+The web app runs on `http://localhost:3000`, the API on port 4000 and short links
+on port 8000.
 
 ## Testing
 
 ```bash
-# API server unit tests (Node's built-in test runner)
+# API server and redirect service (Node's built-in test runner)
 npm test
+
+# Web app
+cd client && npm run lint && npx tsc --noEmit && npm run build
 ```
 
 ## Acknowledgments

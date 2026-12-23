@@ -66,6 +66,14 @@ export const configurePassport = () => {
             });
 
             await user.save();
+          } else if (!user.googleId) {
+            // Link Google to an existing email account. A password set before
+            // the address was verified may belong to someone else, so drop it.
+            if (!user.isEmailVerified) user.password = undefined;
+            user.googleId = profile.id;
+            user.isEmailVerified = true;
+            user.emailVerificationToken = undefined;
+            await user.save();
           }
 
           return done(null, user);

@@ -5,19 +5,34 @@ import {
   login,
   verifyEmail,
   googleCallback,
+  forgotPassword,
+  getAuthConfig,
   getCurrentUser,
   logout,
+  resendVerification,
+  resetPassword,
+  updatePassword,
+  updateProfile,
 } from "../controllers/auth.controller.js";
 import { protect } from "../middlewares/auth.middleware.js";
-import { authLimiter } from "../middlewares/rateLimit.js";
+import {
+  loginLimiter,
+  passwordLimiter,
+  publicFormLimiter,
+  resetEmailLimiter,
+  verificationEmailLimiter,
+} from "../middlewares/rateLimit.js";
 import { environment } from "../config/environment.js";
 import { isGoogleConfigured } from "../config/passport.js";
+import { safeNextPath } from "../utils/nextPath.js";
 
 const router = Router();
 
+router.get("/config", getAuthConfig);
+
 // Local Authentication Routes (rate-limited: brute-force protection)
-router.post("/register", authLimiter, register);
-router.post("/login", authLimiter, login);
+router.post("/register", publicFormLimiter, register);
+router.post("/login", loginLimiter, login);
 
 // Email verification (called from the emailed link)
 router.get("/verify-email", verifyEmail);
@@ -35,12 +50,12 @@ const requireGoogle = (req, res, next) => {
   next();
 };
 
-router.get(
-  "/google",
-  requireGoogle,
+// `state` carries the page to return to; it is re-validated in the callback
+router.get("/google", requireGoogle, (req, res, next) =>
   passport.authenticate("google", {
     scope: ["profile", "email"],
-  })
+    state: safeNextPath(req.query.next),
+  })(req, res, next)
 );
 
 router.get(
@@ -55,5 +70,19 @@ router.get(
 
 // Get current user profile
 router.get("/me", protect, getCurrentUser);
+
+// Password recovery
+router.post("/forgot-password", resetEmailLimiter, forgotPassword);
+router.post("/reset-password", publicFormLimiter, resetPassword);
+
+// Account settings
+router.patch("/profile", protect, updateProfile);
+router.put("/password", protect, passwordLimiter, updatePassword);
+router.post(
+  "/resend-verification",
+  protect,
+  verificationEmailLimiter,
+  resendVerification
+);
 
 export default router;

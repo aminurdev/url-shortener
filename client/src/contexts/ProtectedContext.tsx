@@ -1,28 +1,20 @@
 "use client";
-import { useAuth } from "@/hooks/use-auth";
+
 import { useRouter } from "next/navigation";
-import React, { useEffect } from "react";
+import { ReactNode, useEffect } from "react";
+import { PageLoader } from "@/components/page-loader";
+import { useAuth } from "@/hooks/use-auth";
 
-const ProtectedContext = ({ children }: { children: React.ReactNode }) => {
+/** Renders its children for signed-in users; sends everyone else to log in. */
+export default function ProtectedContext({ children }: { children: ReactNode }) {
+  const { user, isPending } = useAuth();
   const router = useRouter();
-  const { isPending, isAuthenticated } = useAuth();
+
   useEffect(() => {
-    if (!isPending && !isAuthenticated) {
-      router.replace("/login");
-    }
-  }, [isPending, isAuthenticated, router]);
+    if (isPending || user) return;
+    const here = window.location.pathname + window.location.search;
+    router.replace(`/login?next=${encodeURIComponent(here)}`);
+  }, [isPending, user, router]);
 
-  if (isPending) {
-    return (
-      <div className="flex justify-center items-center w-full min-h-screen bg-gray-50">
-        <div className="custom-loader"></div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) return null;
-
-  return <>{children}</>;
-};
-
-export default ProtectedContext;
+  return user ? <>{children}</> : <PageLoader />;
+}
