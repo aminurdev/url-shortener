@@ -11,9 +11,11 @@ import {
   getSingleLinkAnalytics,
 } from "../controllers/url.controller.js";
 import { protect } from "../middlewares/auth.middleware.js";
+import { metadataLimiter } from "../middlewares/rateLimit.js";
 const router = Router();
 
-router.post("/get-metadata", async (req, res) => {
+// Outbound fetch of arbitrary URLs -> authenticated + rate-limited (SSRF/abuse)
+router.post("/get-metadata", protect, metadataLimiter, async (req, res) => {
   const { url } = req.body;
 
   if (!url) {
@@ -24,6 +26,7 @@ router.post("/get-metadata", async (req, res) => {
     const metadata = await getMetadata(url);
     res.json(metadata);
   } catch (error) {
+    console.error("Error fetching metadata:", error);
     res.status(500).json({ error: "Failed to fetch metadata" });
   }
 });

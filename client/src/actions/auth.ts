@@ -35,7 +35,7 @@ export const getActiveUser = async () => {
   return verifyToken(token);
 };
 
-export const isAuthenticated = () => {
-  const user = getActiveUser();
+export const isAuthenticated = async () => {
+  const user = await getActiveUser();
   return !!user;
 };

@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node index.js",
     "dev": "nodemon index.js"
   },
@@ -17,8 +16,6 @@
     "express": "^4.21.0",
     "express-device": "^0.4.2",
     "mongoose": "^8.6.2",
-    "nanoid": "^5.0.7",
-    "qrcode": "^1.5.4",
-    "shortid": "^2.2.16"
+    "qrcode": "^1.5.4"
   }
 }

@@ -61,8 +61,6 @@ export default function LinkCreate() {
         };
         const response = await apiInstance.post("/url/create", payload);
 
-        console.log("Response:", response.data);
-
         if (response.status === 201) {
           setData(response.data.data);
           openDialog();
@@ -90,7 +88,6 @@ export default function LinkCreate() {
       }
     });
   };
-  console.log(data);
   return (
     <div className="">
       <LinkAlertDialog

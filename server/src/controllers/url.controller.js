@@ -1,17 +1,30 @@
-import axios from "axios";
 import QRCode from "qrcode";
 import { nanoid } from "nanoid";
 import * as cheerio from "cheerio";
 import URLScheme from "../models/url.model.js";
 import { ensureHttp } from "../utils/ensureHttp.js";
+import { fetchPublic, isPublicHttpUrl } from "../utils/urlSafety.js";
+import { environment } from "../config/environment.js";
 
 export const getMetadata = async (url) => {
   try {
-    const { data } = await axios.get(url, {
+    // SSRF guard: only public http(s) targets, with timeout/size cap and
+    // per-hop validation of every redirect.
+    if (!(await isPublicHttpUrl(url))) {
+      console.warn(`Blocked metadata fetch for non-public URL: ${url}`);
+      return { title: null, favicon: null };
+    }
+
+    const { data, headers } = await fetchPublic(url, {
       headers: {
         "User-Agent": "Mozilla/5.0",
       },
     });
+
+    const contentType = String(headers["content-type"] || "");
+    if (contentType && !contentType.includes("text/html")) {
+      return { title: null, favicon: null };
+    }
 
     const $ = cheerio.load(data);
     const title =
@@ -57,7 +70,7 @@ export const createUrl = async (req, res) => {
 
     // Generate a unique short ID if no custom alias is provided
     const shortId = customAlias || nanoid(8);
-    const shortURL = `${process.env.BASE_URL}/${shortId}`;
+    const shortURL = `${environment.baseUrl}/${shortId}`;
 
     const metadata = await getMetadata(validUrl);
 
@@ -98,6 +111,14 @@ export const createUrl = async (req, res) => {
       data: { shortURL, qrCode: newURL.qrCode },
     });
   } catch (error) {
+    // Unique-index race on customAlias/shortId -> same message the
+    // client already handles for the check-then-insert case.
+    if (error?.code === 11000) {
+      return res
+        .status(400)
+        .json({ message: "Custom alias already exists" });
+    }
+    console.error("Error creating URL:", error);
     res.status(500).json({ error: "Server error" });
   }
 };
@@ -205,6 +226,9 @@ export const updateUrl = async (req, res) => {
       return res.status(404).json({ message: "URL not found" });
     }
 
+    let aliasChanged = false;
+    let linkChanged = false;
+
     // Check if custom alias is being changed and if it's already taken
     if (customAlias && customAlias !== url.shortId) {
       const existingAlias = await URLScheme.findOne({ shortId: customAlias });
@@ -214,7 +238,8 @@ export const updateUrl = async (req, res) => {
 
       // Update shortId and shortURL
       url.shortId = customAlias;
-      url.shortURL = `${process.env.BASE_URL}/${customAlias}`;
+      url.shortURL = `${environment.baseUrl}/${customAlias}`;
+      aliasChanged = true;
     }
 
     // Update other fields if provided
@@ -224,14 +249,27 @@ export const updateUrl = async (req, res) => {
 
     if (link !== undefined) {
       const validUrl = ensureHttp(link);
-      url.redirectURL = validUrl;
+      if (validUrl !== url.redirectURL) {
+        url.redirectURL = validUrl;
+        linkChanged = true;
+      }
     }
 
-    // Generate QR code if needed and not already present
-    if (isQrCode && !url.qrCode) {
-      const svg = await QRCode.toString(url.shortURL, { type: "svg" });
-      const base64Svg = Buffer.from(svg).toString("base64");
-      url.qrCode = `data:image/svg+xml;base64,${base64Svg}`;
+    // Target changed -> refresh title/logo unless the user set a title
+    if (linkChanged && title === undefined) {
+      const metadata = await getMetadata(url.redirectURL);
+      if (metadata.title) url.title = metadata.title;
+      if (metadata.favicon) url.logo = metadata.favicon;
+    }
+
+    // Generate QR code when requested and missing, or regenerate it when
+    // the alias changed (otherwise the QR still encodes the old URL).
+    if (isQrCode) {
+      if (!url.qrCode || aliasChanged) {
+        const svg = await QRCode.toString(url.shortURL, { type: "svg" });
+        const base64Svg = Buffer.from(svg).toString("base64");
+        url.qrCode = `data:image/svg+xml;base64,${base64Svg}`;
+      }
     } else if (!isQrCode) {
       url.qrCode = null;
     }

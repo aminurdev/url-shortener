@@ -49,7 +49,7 @@ const UserSettingPage = () => {
     confirmPassword: "",
   });
 
-  const isEmailVerified = true;
+  const isEmailVerified = user?.isEmailVerified ?? false;
 
   const {
     register,
@@ -70,7 +70,8 @@ const UserSettingPage = () => {
   });
 
   const onSubmit = (data: z.infer<typeof userSchema>) => {
-    console.log("Form submitted:", data);
+    // TODO: persist profile changes via the API
+    void data;
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
