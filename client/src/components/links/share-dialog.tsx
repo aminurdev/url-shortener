@@ -19,14 +19,61 @@ import { ShortLink } from "@/types";
 import { ChatPreview } from "./chat-preview";
 import { CopyButton } from "./copy-button";
 
-// Only WhatsApp, X and email need text; the others build a card themselves
-const TARGETS = [
-  { name: "WhatsApp", icon: FaWhatsapp, href: (url: string) => `https://wa.me/?text=${url}` },
-  { name: "Telegram", icon: FaTelegram, href: (url: string) => `https://t.me/share/url?url=${url}` },
-  { name: "Facebook", icon: FaFacebookF, href: (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${url}` },
-  { name: "X", icon: FaXTwitter, href: (url: string) => `https://twitter.com/intent/tweet?url=${url}` },
-  { name: "LinkedIn", icon: FaLinkedinIn, href: (url: string) => `https://www.linkedin.com/sharing/share-offsite/?url=${url}` },
-  { name: "Email", icon: Mail, href: (url: string, title: string) => `mailto:?subject=${title}&body=${url}` },
+function ensureAbsoluteUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+interface ShareTarget {
+  name: string;
+  icon: React.ComponentType<{ className?: string }>;
+  external: boolean;
+  href: (url: string, title: string) => string;
+}
+
+const TARGETS: ShareTarget[] = [
+  {
+    name: "WhatsApp",
+    icon: FaWhatsapp,
+    external: true,
+    href: (url, title) =>
+      `https://api.whatsapp.com/send?text=${encodeURIComponent(title ? `${title} ${url}` : url)}`,
+  },
+  {
+    name: "Telegram",
+    icon: FaTelegram,
+    external: true,
+    href: (url, title) =>
+      `https://t.me/share/url?url=${encodeURIComponent(url)}${title ? `&text=${encodeURIComponent(title)}` : ""}`,
+  },
+  {
+    name: "Facebook",
+    icon: FaFacebookF,
+    external: true,
+    href: (url) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+  },
+  {
+    name: "X",
+    icon: FaXTwitter,
+    external: true,
+    href: (url, title) =>
+      `https://x.com/intent/tweet?url=${encodeURIComponent(url)}${title ? `&text=${encodeURIComponent(title)}` : ""}`,
+  },
+  {
+    name: "LinkedIn",
+    icon: FaLinkedinIn,
+    external: true,
+    href: (url) =>
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+  },
+  {
+    name: "Email",
+    icon: Mail,
+    external: false,
+    href: (url, title) =>
+      `mailto:?subject=${encodeURIComponent(title || "Shared link")}&body=${encodeURIComponent(url)}`,
+  },
 ];
 
 interface ShareDialogProps {
@@ -46,6 +93,9 @@ export function ShareDialog({ link, onClose, isNew }: ShareDialogProps) {
     if (link) setShown(link);
   }, [link]);
 
+  const shareUrl = shown ? ensureAbsoluteUrl(shown.shortURL) : "";
+  const shareTitle = shown ? linkTitle(shown) : "";
+
   return (
     <Dialog open={Boolean(link)} onOpenChange={(open) => !open && onClose()}>
       {shown && (
@@ -54,8 +104,8 @@ export function ShareDialog({ link, onClose, isNew }: ShareDialogProps) {
             <DialogTitle>{isNew ? "Your link is ready" : "Share link"}</DialogTitle>
             <DialogDescription>
               {isNew
-                ? "Copy it, or send it straight to a chat."
-                : "This is how it appears when you send it in a chat."}
+                ? "Copy it or share it directly."
+                : "Preview how this link appears when shared."}
             </DialogDescription>
           </DialogHeader>
 
@@ -74,20 +124,18 @@ export function ShareDialog({ link, onClose, isNew }: ShareDialogProps) {
             <ChatPreview preview={previewOf(shown)} shortURL={shown.shortURL} />
           </div>
 
-          <div className="grid grid-cols-6 gap-1">
-            {TARGETS.map(({ name, icon: Icon, href }) => (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {TARGETS.map(({ name, icon: Icon, external, href }) => (
               <a
                 key={name}
-                href={href(
-                  encodeURIComponent(shown.shortURL),
-                  encodeURIComponent(linkTitle(shown))
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-col items-center gap-1.5 rounded-md py-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                href={href(shareUrl, shareTitle)}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+                aria-label={`Share on ${name}`}
+                className="flex flex-col items-center gap-1.5 rounded-md border bg-card px-2 py-2.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Icon className="h-5 w-5 text-foreground" />
-                {name}
+                <Icon className="h-4 w-4 shrink-0 text-foreground" />
+                <span className="truncate">{name}</span>
               </a>
             ))}
           </div>
@@ -101,7 +149,7 @@ export function ShareDialog({ link, onClose, isNew }: ShareDialogProps) {
                   onClick={() =>
                     // Rejects when the user closes the share sheet
                     navigator
-                      .share({ title: linkTitle(shown), url: shown.shortURL })
+                      .share({ title: shareTitle, url: shareUrl })
                       .catch(() => {})
                   }
                 >
