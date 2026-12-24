@@ -7,10 +7,13 @@ import {
   ExternalLink,
   Globe,
   List,
+  LucideIcon,
+  MapPin,
+  Monitor,
+  Network,
   Smartphone,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -23,7 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { downloadCsv } from "@/lib/csv";
 import { countryName, formatNumber, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Analytics, AnalyticsRange, Visit } from "@/types";
+import { Analytics, AnalyticsRange, NamedValue, Visit } from "@/types";
 import { BreakdownList } from "./breakdown";
 import { ClicksChart } from "./clicks-chart";
 import { Change, Stats } from "./stats";
@@ -40,17 +43,6 @@ export const referrerName = (name: string) => (name === "direct" ? "Direct / Cha
 
 const placeOf = ({ city, region, country }: Visit) =>
   [city || region, country && countryName(country)].filter(Boolean).join(", ") || "Unknown";
-
-const TABS = [
-  { id: "clicks", label: "Clicks Over Time", icon: Activity },
-  { id: "locations", label: "Locations & ISPs", icon: Globe },
-  { id: "devices", label: "Devices & OS", icon: Smartphone },
-  { id: "browsers", label: "Browsers", icon: Chrome },
-  { id: "referrers", label: "Referrers", icon: ExternalLink },
-  { id: "log", label: "Click Log", icon: List },
-] as const;
-
-type TabId = (typeof TABS)[number]["id"];
 
 export function RangeControls({
   range,
@@ -94,19 +86,17 @@ export function RangeControls({
   );
 }
 
-/** Unified analytics report with all 6 views in one tabbed interface. */
+/** Analytics report laid out in a responsive card grid. */
 export function AnalyticsReport({
   data,
   children,
   showLinkInVisits,
 }: {
   data: Analytics | null;
-  /** Optional extra panel rendered below the unified analytics card (e.g. Top Links). */
+  /** Optional extra panel rendered below the analytics grid (e.g. Top Links). */
   children?: React.ReactNode;
   showLinkInVisits?: boolean;
 }) {
-  const [activeTab, setActiveTab] = useState<TabId>("clicks");
-
   if (!data) {
     return <AnalyticsSkeleton />;
   }
@@ -149,117 +139,149 @@ export function AnalyticsReport({
         ]}
       />
 
-      <section className="overflow-hidden rounded-lg border bg-card">
-        <div
-          role="tablist"
-          aria-label="Analytics sections"
-          className="flex items-center gap-1 overflow-x-auto border-b px-3 pt-1"
-        >
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const isSelected = activeTab === id;
-            return (
-              <button
-                key={id}
-                id={`analytics-tab-${id}`}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={`analytics-panel-${id}`}
-                onClick={() => setActiveTab(id)}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  isSelected
-                    ? "border-foreground font-medium text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{label}</span>
-                {id === "log" && data.recentVisits.length > 0 && (
-                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">
-                    {data.recentVisits.length}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+      <AnalyticsCard title="Clicks Over Time" icon={Activity}>
+        <ClicksChart data={data.clicksData} />
+      </AnalyticsCard>
 
-        <div
-          id={`analytics-panel-${activeTab}`}
-          role="tabpanel"
-          aria-labelledby={`analytics-tab-${activeTab}`}
-          className="p-5"
-        >
-          {activeTab === "clicks" && <ClicksChart data={data.clicksData} />}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <BreakdownCard
+          title="Countries"
+          icon={Globe}
+          items={breakdown.countries}
+          format={countryName}
+          empty="No country data yet."
+        />
+        <BreakdownCard
+          title="Cities"
+          icon={MapPin}
+          items={breakdown.cities}
+          empty="No city data yet."
+        />
+        <BreakdownCard
+          title="ISPs"
+          icon={Network}
+          items={isps}
+          format={(name) => name}
+          empty="No ISP data recorded yet."
+          className="md:col-span-2 lg:col-span-1"
+        />
+      </div>
 
-          {activeTab === "locations" && (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <BreakdownList
-                title="Countries"
-                items={breakdown.countries}
-                format={countryName}
-                empty="No country data yet."
-              />
-              <BreakdownList
-                title="Cities"
-                items={breakdown.cities}
-                empty="No city data yet."
-              />
-              <BreakdownList
-                title="ISPs"
-                items={isps}
-                format={(name) => name}
-                empty="No ISP data recorded yet."
-              />
-            </div>
-          )}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <BreakdownCard
+          title="Referrers"
+          icon={ExternalLink}
+          items={breakdown.referrers}
+          format={referrerName}
+          empty="No referrer data in this period."
+        />
+        <BreakdownCard
+          title="Browsers"
+          icon={Chrome}
+          items={breakdown.browsers}
+          empty="No browser data in this period."
+        />
+        <BreakdownCard
+          title="Devices"
+          icon={Smartphone}
+          items={breakdown.devices}
+          empty="No device data yet."
+        />
+        <BreakdownCard
+          title="Operating Systems"
+          icon={Monitor}
+          items={breakdown.os}
+          empty="No OS data yet."
+        />
+      </div>
 
-          {activeTab === "devices" && (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <BreakdownList
-                title="Devices"
-                items={breakdown.devices}
-                empty="No device data yet."
-              />
-              <BreakdownList
-                title="Operating Systems"
-                items={breakdown.os}
-                empty="No OS data yet."
-              />
-            </div>
-          )}
-
-          {activeTab === "browsers" && (
-            <BreakdownList
-              items={breakdown.browsers}
-              empty="No browser data in this period."
-            />
-          )}
-
-          {activeTab === "referrers" && (
-            <BreakdownList
-              items={breakdown.referrers}
-              format={referrerName}
-              empty="No referrer data in this period."
-            />
-          )}
-
-          {activeTab === "log" && (
-            <ClickLog visits={data.recentVisits} showLink={showLinkInVisits} />
-          )}
-        </div>
-      </section>
+      <AnalyticsCard
+        title="Click Log"
+        icon={List}
+        contentClassName="p-0"
+        badge={
+          data.recentVisits.length > 0 ? (
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
+              {data.recentVisits.length}
+            </span>
+          ) : null
+        }
+      >
+        <ClickLog visits={data.recentVisits} showLink={showLinkInVisits} />
+      </AnalyticsCard>
 
       {children}
     </div>
   );
 }
 
+function AnalyticsCard({
+  title,
+  icon: Icon,
+  badge,
+  children,
+  className,
+  contentClassName,
+}: {
+  title: string;
+  icon: LucideIcon;
+  badge?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  contentClassName?: string;
+}) {
+  return (
+    <section className={cn("overflow-hidden rounded-lg border bg-card", className)}>
+      <header className="flex items-center justify-between gap-2 border-b px-5 py-3.5">
+        <div className="flex items-center gap-2">
+          <Icon className="h-4 w-4 text-muted-foreground" />
+          <h3 className="text-sm font-semibold tracking-tight">{title}</h3>
+        </div>
+        {badge}
+      </header>
+      <div className={cn("p-5", contentClassName)}>{children}</div>
+    </section>
+  );
+}
+
+function BreakdownCard({
+  title,
+  icon,
+  items,
+  format,
+  empty,
+  className,
+}: {
+  title: string;
+  icon: LucideIcon;
+  items: NamedValue[];
+  format?: (name: string) => string;
+  empty?: string;
+  className?: string;
+}) {
+  const total = items.reduce((sum, item) => sum + item.value, 0);
+  return (
+    <AnalyticsCard
+      title={title}
+      icon={icon}
+      className={className}
+      badge={
+        total > 0 ? (
+          <span className="text-xs tabular-nums text-muted-foreground">
+            {formatNumber(total)} total
+          </span>
+        ) : null
+      }
+    >
+      <BreakdownList items={items} format={format} empty={empty} />
+    </AnalyticsCard>
+  );
+}
+
 function ClickLog({ visits, showLink }: { visits: Visit[]; showLink?: boolean }) {
   if (!visits.length) {
     return (
-      <p className="py-10 text-center text-sm text-muted-foreground">
+      <p className="px-5 py-10 text-center text-sm text-muted-foreground">
         No clicks recorded in this period.
       </p>
     );
@@ -268,7 +290,7 @@ function ClickLog({ visits, showLink }: { visits: Visit[]; showLink?: boolean })
   const hasIsp = visits.some((visit) => Boolean(visit.isp));
 
   return (
-    <div className="-mx-5 -my-5 overflow-x-auto">
+    <div className="overflow-x-auto">
       <table className="w-full min-w-[44rem] text-sm">
         <thead className="border-b bg-muted/30 text-left text-xs text-muted-foreground">
           <tr className="[&>th]:px-5 [&>th]:py-2.5 [&>th]:font-medium">
@@ -317,6 +339,22 @@ function ClickLog({ visits, showLink }: { visits: Visit[]; showLink?: boolean })
   );
 }
 
+function BreakdownCardSkeleton({ className }: { className?: string }) {
+  return (
+    <div className={cn("overflow-hidden rounded-lg border bg-card", className)}>
+      <div className="flex items-center justify-between border-b px-5 py-3.5">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-3.5 w-14" />
+      </div>
+      <div className="space-y-2 p-5">
+        {[85, 62, 44, 28].map((width, i) => (
+          <Skeleton key={i} className="h-9 rounded-md" style={{ width: `${width}%` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function AnalyticsSkeleton() {
   return (
     <div className="space-y-5" aria-busy="true">
@@ -328,10 +366,8 @@ export function AnalyticsSkeleton() {
         }))}
       />
       <div className="overflow-hidden rounded-lg border bg-card">
-        <div className="flex items-center gap-3 overflow-x-auto border-b px-4 py-3">
-          {TABS.map(({ id }) => (
-            <Skeleton key={id} className="h-5 w-24 shrink-0" />
-          ))}
+        <div className="border-b px-5 py-3.5">
+          <Skeleton className="h-4 w-32" />
         </div>
         <div className="space-y-4 p-5">
           <div className="flex items-center justify-between">
@@ -351,6 +387,35 @@ export function AnalyticsSkeleton() {
               />
             ))}
           </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <BreakdownCardSkeleton />
+        <BreakdownCardSkeleton />
+        <BreakdownCardSkeleton className="md:col-span-2 lg:col-span-1" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <BreakdownCardSkeleton />
+        <BreakdownCardSkeleton />
+        <BreakdownCardSkeleton />
+        <BreakdownCardSkeleton />
+      </div>
+
+      <div className="overflow-hidden rounded-lg border bg-card">
+        <div className="border-b px-5 py-3.5">
+          <Skeleton className="h-4 w-24" />
+        </div>
+        <div className="divide-y">
+          {[0, 1, 2, 3].map((row) => (
+            <div key={row} className="flex items-center gap-4 px-5 py-3">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="ml-auto h-4 w-24" />
+            </div>
+          ))}
         </div>
       </div>
     </div>

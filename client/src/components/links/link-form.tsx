@@ -384,6 +384,16 @@ export function LinkForm({ link, initialUrl, onSaved, onCancel }: LinkFormProps)
               )}
             />
           </Section>
+
+          <div className="hidden items-center justify-end gap-2 lg:flex">
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="animate-spin" />}
+              {link ? "Save changes" : "Create link"}
+            </Button>
+          </div>
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20">
